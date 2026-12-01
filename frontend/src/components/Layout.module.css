@@ -1,0 +1,108 @@
+.shell {
+  display: grid;
+  grid-template-columns: var(--sidebar-width) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.sidebar {
+  display: grid;
+  align-content: start;
+  gap: var(--space-8);
+  padding: var(--space-8) var(--space-6);
+  background: var(--color-form-tint);
+  border-right: 2px solid var(--color-form-ink);
+}
+
+.brand {
+  display: grid;
+  gap: var(--space-1);
+  color: var(--color-form-ink);
+}
+
+.brandName {
+  font-size: var(--text-large);
+  font-weight: 750;
+  line-height: 1.15;
+}
+
+.brandTagline {
+  font-size: var(--text-small);
+}
+
+.nav ul {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.navLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  margin-inline: calc(-1 * var(--space-3));
+  border-radius: var(--radius);
+  color: var(--color-graphite);
+  font-weight: 550;
+  text-decoration: none;
+}
+
+.navLink:hover {
+  background: color-mix(in srgb, var(--color-form-ink) 10%, transparent);
+}
+
+.navLink[aria-current="page"] {
+  font-weight: 750;
+}
+
+.main {
+  padding: var(--space-12) var(--space-8);
+  min-width: 0;
+}
+
+.skipLink {
+  position: absolute;
+  left: var(--space-4);
+  top: -3rem;
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-graphite);
+  color: var(--color-paper);
+}
+
+.skipLink:focus {
+  top: var(--space-4);
+}
+
+@media (max-width: 48rem) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  /* The menu goes under the name when both do not fit on one line. */
+  .sidebar {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: var(--space-2) var(--space-6);
+    padding: var(--space-4);
+    border-right: none;
+    border-bottom: 2px solid var(--color-form-ink);
+  }
+
+  .brandTagline {
+    display: none;
+  }
+
+  .nav ul {
+    grid-auto-flow: column;
+    gap: var(--space-4);
+  }
+
+  .main {
+    padding: var(--space-8) var(--space-4);
+  }
+}

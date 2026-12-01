@@ -143,7 +143,7 @@ def _http_error(response: httpx.Response) -> ConnectorError:
         )
     if response.status_code == 404:
         return ConnectorError(
-            "connector_not_found", f"The provider did not find the model or address: {detail}"
+            "connector_model_not_found", f"The provider did not find the model or address: {detail}"
         )
     if response.status_code == 429:
         return ConnectorError(

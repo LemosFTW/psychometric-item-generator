@@ -1,0 +1,129 @@
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-size: 106.25%; /* 17px */
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-graphite);
+  font-family: var(--font-family);
+  font-size: var(--text-base);
+  line-height: 1.5;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3 {
+  line-height: 1.2;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--color-form-ink);
+  text-underline-offset: 0.15em;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-form-ink);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Shared page structure */
+
+.page {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 64rem;
+}
+
+.page-header {
+  display: grid;
+  gap: var(--space-2);
+}
+
+.page-title {
+  font-size: var(--text-display);
+  font-weight: 750;
+  letter-spacing: -0.01em;
+}
+
+.page-lead {
+  max-width: var(--measure);
+  color: var(--color-graphite-soft);
+}
+
+/* Rows separated by rules, like the lines of an answer sheet */
+.record-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--color-rule);
+}
+
+.record-list > li {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4) 0;
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.record-title {
+  font-size: var(--text-large);
+  font-weight: 650;
+}
+
+.record-meta {
+  color: var(--color-graphite-soft);
+  font-size: var(--text-small);
+}
+
+.notice {
+  max-width: var(--measure);
+  padding: var(--space-4);
+  border-left: 4px solid var(--color-form-ink);
+  background: var(--color-form-tint);
+}
+
+.notice-error {
+  border-left-color: var(--color-error);
+  background: var(--color-error-tint);
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.default-mark {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-graphite);
+}

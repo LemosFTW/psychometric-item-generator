@@ -20,7 +20,7 @@ def generate_with(stub: ProviderStub) -> None:
     [
         (401, "connector_auth_failed"),
         (403, "connector_auth_failed"),
-        (404, "connector_not_found"),
+        (404, "connector_model_not_found"),
         (429, "connector_rate_limited"),
         (500, "connector_request_failed"),
     ],

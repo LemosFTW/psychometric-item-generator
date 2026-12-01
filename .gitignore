@@ -28,3 +28,6 @@ coverage/
 .DS_Store
 .vscode/
 .idea/
+
+# Esquema intermediário gerado pelo backend (src/api/schema.d.ts é o que fica versionado)
+frontend/openapi.json
