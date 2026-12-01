@@ -51,9 +51,24 @@ class BatchService:
         self.save_lock = save_lock or nullcontext()
 
     def start_batch(self, scale_id: int, construct_id: int, data: BatchInput) -> Batch:
-        """Record a running batch with its final prompt; the model is called later."""
+        """Record a running batch with its final prompt; the model is called later.
+
+        Steps:
+            1. Load the construct of the scale; refuse it if it has no definition (F2).
+            2. Choose the connector:
+                2.1. the one in the request, if given;
+                2.2. otherwise the default connector; refuse if there is none.
+            3. Build the final prompt from the construct, the scale and the request.
+            4. Store the batch as running, copying the connector name, model and
+               temperature so the record survives later changes to the connector (RNF04).
+        """
+        # 1.
         construct = self.constructs.get_construct_for_generation(scale_id, construct_id)
+        # 2.
         connector = self._choose_connector(data.connector_id)
+        # 3.
+        prompt = self.prompt_builder.build(_spec(construct, data))
+        # 4.
         batch = Batch(
             construct_id=construct.id,
             connector_id=connector.id,
@@ -64,7 +79,7 @@ class BatchService:
             reversed_ratio=data.reversed_ratio,
             response_format=data.response_format.model_dump() if data.response_format else None,
             extra_instructions=data.extra_instructions,
-            prompt=self.prompt_builder.build(_spec(construct, data)),
+            prompt=prompt,
             status=BatchStatus.RUNNING,
         )
         self.batches.add(batch)
@@ -80,22 +95,41 @@ class BatchService:
         return batch
 
     def run_batch(self, batch_id: int) -> None:
-        """Call the model and finish the batch as completed or failed (RF06)."""
+        """Call the model and finish the batch as completed or failed (RF06).
+
+        Steps:
+            1. Load the batch; do nothing unless it is still running.
+            2. Send the stored prompt through the batch's connector and keep the raw answer.
+            3. Validate the answer against the expected JSON structure.
+            4. Finish the batch:
+                4.1. connector failure -> failed, with the connector's error code;
+                4.2. unusable answer -> failed, no items, raw answer kept for the history;
+                4.3. valid answer -> completed: items saved under the save lock, with a
+                     warning when fewer than requested came back.
+            5. Commit.
+        """
+        # 1.
         batch = self.batches.get(batch_id)
         if batch is None or batch.status is not BatchStatus.RUNNING:
             return
         try:
+            # 2.
             batch.raw_response = self._call_model(batch)
+            # 3.
             answer = self.validator.validate(batch.raw_response, batch.requested_count)
         except ConnectorError as error:
+            # 4.1.
             self._finish_failed(batch, error.code, error.message)
         except InvalidLLMResponseError as error:
+            # 4.2.
             self._finish_failed(batch, "batch_invalid_response", error.message)
         else:
+            # 4.3. and 5. (inside the lock, so codes are read and saved one batch at a time)
             with self.save_lock:
                 self._finish_completed(batch, answer)
                 self.batches.commit()
             return
+        # 5.
         self.batches.commit()
 
     def fail_batch(self, batch_id: int, code: str, message: str) -> None:
@@ -116,8 +150,10 @@ class BatchService:
         return len(interrupted)
 
     def _choose_connector(self, connector_id: int | None) -> Connector:
+        # 2.1.
         if connector_id is not None:
             return self.connectors.get_connector(connector_id)
+        # 2.2.
         default = self.connectors.get_default_connector()
         if default is None:
             raise RuleViolationError(
@@ -136,10 +172,21 @@ class BatchService:
         )
 
     def _finish_completed(self, batch: Batch, answer: ValidatedAnswer) -> None:
-        # The construct is read only now, inside the save lock, so its last item number
-        # already includes the codes given to any batch that finished meanwhile.
+        """Save the items of a valid answer and mark the batch as completed.
+
+        Steps:
+            1. Read the construct (only now, inside the save lock, so its last item number
+               already includes the codes of any batch that finished meanwhile).
+            2. Reserve one new code per item (RF08).
+            3. Create each item as pending, in the batch's construct, with the generated
+               text as both original and current text.
+            4. Mark the batch as completed, with the shortfall warning if any (RF06).
+        """
+        # 1.
         construct = batch.construct
+        # 2.
         codes = self.code_generator.next_codes(construct, len(answer.items))
+        # 3.
         for code, generated in zip(codes, answer.items, strict=True):
             self.items.add(
                 Item(
@@ -151,6 +198,7 @@ class BatchService:
                     is_reversed=generated.reversed,
                 )
             )
+        # 4.
         batch.status = BatchStatus.COMPLETED
         batch.warning_message = answer.warning
         batch.finished_at = utc_now()

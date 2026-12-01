@@ -67,20 +67,39 @@ class PromptBuilder:
         self.templates = templates or PromptTemplates()
 
     def build(self, spec: GenerationSpec) -> str:
-        """Return the prompt text that is sent to the model and stored in the batch."""
+        """Return the prompt text that is sent to the model and stored in the batch.
+
+        Steps:
+            1. Render the optional sections; each is left empty when its value is blank:
+                1.1. reference examples, one per line;
+                1.2. item referent;
+                1.3. additional instructions.
+            2. Render the reverse-keyed instruction: "none" or "exactly N".
+            3. Render the response format's own text with its parameters.
+            4. Fill the main text with the construct, count, language and the parts above.
+        """
+        # 1.1.
+        examples = self._examples_section(spec.reference_examples)
+        # 1.2.
+        referent = self._optional("referent", referent=spec.item_referent)
+        # 1.3.
+        extra = self._optional("extra_instructions", instructions=spec.extra_instructions)
+        # 2.
+        reversed_instruction = self._reversed_instruction(spec.reversed_count)
+        # 3.
+        format_instruction = self._format_instruction(spec.response_format)
+        # 4.
         prompt = self.templates.render(
             "generate_items",
             construct_name=spec.construct_name,
             definition=spec.definition,
-            examples_section=self._examples_section(spec.reference_examples),
-            referent_section=self._optional("referent", referent=spec.item_referent),
+            examples_section=examples,
+            referent_section=referent,
             count=str(spec.count),
-            reversed_instruction=self._reversed_instruction(spec.reversed_count),
-            format_instruction=self._format_instruction(spec.response_format),
+            reversed_instruction=reversed_instruction,
+            format_instruction=format_instruction,
             language=spec.language,
-            extra_section=self._optional(
-                "extra_instructions", instructions=spec.extra_instructions
-            ),
+            extra_section=extra,
         )
         return prompt.strip() + "\n"
 

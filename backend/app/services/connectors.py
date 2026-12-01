@@ -40,22 +40,49 @@ class ConnectorService:
         return self.connectors.get_default()
 
     def create_connector(self, data: ConnectorInput) -> Connector:
-        """Store a new connector; the first one becomes the default."""
+        """Store a new connector; the first one becomes the default.
+
+        Steps:
+            1. Find the provider type in the registry; refuse unknown types.
+            2. Refuse a name already used by another connector.
+            3. Make it the default if no connector is the default yet.
+            4. Apply the data (see `_apply`): encrypt the key, check the provider's rules,
+               copy the fields.
+            5. Store it.
+        """
+        # 1.
         provider = self._provider(data.provider_type)
+        # 2.
         self._ensure_name_is_free(data.name)
+        # 3.
         connector = Connector(is_default=self.connectors.get_default() is None)
+        # 4.
         self._apply(connector, data, provider)
+        # 5.
         self.connectors.add(connector)
         self.connectors.commit()
         return connector
 
     def update_connector(self, connector_id: int, data: ConnectorInput) -> Connector:
-        """Replace the editable fields; an empty API key keeps the stored one."""
+        """Replace the editable fields; an empty API key keeps the stored one.
+
+        Steps:
+            1. Load the connector.
+            2. Find the provider type in the registry; refuse unknown types.
+            3. If the name changed, refuse a name used by another connector.
+            4. Apply the data (see `_apply`).
+            5. Save.
+        """
+        # 1.
         connector = self.get_connector(connector_id)
+        # 2.
         provider = self._provider(data.provider_type)
+        # 3.
         if data.name != connector.name:
             self._ensure_name_is_free(data.name)
+        # 4.
         self._apply(connector, data, provider)
+        # 5.
         self.connectors.commit()
         return connector
 
@@ -77,10 +104,20 @@ class ConnectorService:
         return _run_test(lambda: self.build_connector(connector))
 
     def test_draft(self, data: ConnectorInput) -> ConnectionTestResult:
-        """Test connector data before it is saved (Tarefa 3: test, then save)."""
+        """Test connector data before it is saved (Tarefa 3: test, then save).
+
+        Steps:
+            1. Find the provider type; refuse unknown types.
+            2. Check the provider's rules (key required, temperature accepted).
+            3. Build a connector from the data as typed, without storing anything.
+            4. Make the short test request and report success or the failure's code.
+        """
+        # 1.
         provider = self._provider(data.provider_type)
+        # 2.
         api_key = data.api_key.get_secret_value() if data.api_key else None
         _check_provider_rules(provider, data.temperature, has_api_key=api_key is not None)
+        # 3. and 4. (building runs inside the test, so its failures are reported too)
         config = ConnectorConfig(
             model=data.model,
             base_url=data.base_url,
@@ -116,13 +153,28 @@ class ConnectorService:
             )
 
     def _apply(self, connector: Connector, data: ConnectorInput, provider: ProviderInfo) -> None:
+        """Copy the form data into the connector.
+
+        Steps:
+            1. Decide the stored key:
+                1.1. `clear_api_key` removes it;
+                1.2. a new key replaces it, encrypted (RNF02);
+                1.3. no key sent keeps the stored one.
+            2. Check the provider's rules against the result (key required, temperature
+               accepted).
+            3. Copy the other fields.
+        """
+        # 1.1.
         if data.clear_api_key:
             connector.encrypted_api_key = None
+        # 1.2. (for 1.3. nothing needs to be done)
         if data.api_key is not None:
             connector.encrypted_api_key = self.cipher.encrypt(data.api_key.get_secret_value())
+        # 2.
         _check_provider_rules(
             provider, data.temperature, has_api_key=connector.encrypted_api_key is not None
         )
+        # 3.
         connector.name = data.name
         connector.provider_type = provider.provider_type
         connector.base_url = data.base_url

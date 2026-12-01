@@ -46,18 +46,33 @@ class Database:
 
 
 def _create_engine(url: str) -> Engine:
+    """Create the engine, adjusting SQLite to how the application uses it.
+
+    Steps:
+        1. Any database other than SQLite (PostgreSQL) is used as configured.
+        2. SQLite:
+            2.1. in memory (tests): one shared connection, otherwise each session would
+                 see an empty database;
+            2.2. file: create its folder (data/) if missing;
+            2.3. both: allow use from several threads (background generations) and turn
+                 on foreign keys, which SQLite ignores by default.
+    """
+    # 1.
     parsed = make_url(url)
     if parsed.get_backend_name() != "sqlite":
         return create_engine(url)
 
+    # 2.
     in_memory = parsed.database in (None, "", ":memory:")
     if in_memory:
-        # A single shared connection, otherwise each session would see an empty database.
+        # 2.1.
         engine = create_engine(url, connect_args={"check_same_thread": False}, poolclass=StaticPool)
     else:
+        # 2.2.
         Path(str(parsed.database)).parent.mkdir(parents=True, exist_ok=True)
         engine = create_engine(url, connect_args={"check_same_thread": False})
 
+    # 2.3.
     event.listen(engine, "connect", _enable_sqlite_foreign_keys)
     return engine
 

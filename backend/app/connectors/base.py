@@ -72,9 +72,19 @@ class LLMConnector(ABC):
         return (self.config.base_url or self.info.default_base_url).rstrip("/")
 
     def generate(self, request: GenerationRequest) -> str:
-        """Send the prompt and return the model's text; raise ConnectorError on failure."""
+        """Send the prompt and return the model's text; raise ConnectorError on failure.
+
+        Steps:
+            1. Translate the request into the provider's HTTP call (subclass).
+            2. Send it and get the JSON answer (see `_post`; same for every provider).
+            3. Pull the generated text out of the answer (subclass).
+        """
+        # 1.
         call = self._build_call(request)
-        return self._extract_text(self._post(call))
+        # 2.
+        payload = self._post(call)
+        # 3.
+        return self._extract_text(payload)
 
     def test_connection(self) -> None:
         """Make a short request; raise ConnectorError if the provider cannot answer (F1)."""
@@ -91,22 +101,37 @@ class LLMConnector(ABC):
         """Return the generated text from the provider's JSON answer."""
 
     def _post(self, call: HttpCall) -> dict[str, Any]:
+        """Send the call and return its JSON object, turning every failure into ConnectorError.
+
+        Steps:
+            1. Send the request with the connector's time limit:
+                1.1. no answer in time -> connector_timeout;
+                1.2. no connection (wrong address, server off) -> connector_unreachable.
+            2. HTTP error status -> a code by status (see `_http_error`), carrying the
+               provider's own message.
+            3. Read the body as a JSON object; anything else -> connector_invalid_response.
+        """
+        # 1.
         try:
             response = self.http_client.post(
                 call.url, headers=call.headers, json=call.body, timeout=self.config.timeout_seconds
             )
         except httpx.TimeoutException as error:
+            # 1.1.
             raise ConnectorError(
                 "connector_timeout",
                 f"The provider did not answer within {self.config.timeout_seconds:g} seconds.",
             ) from error
         except httpx.TransportError as error:
+            # 1.2.
             raise ConnectorError(
                 "connector_unreachable",
                 f"Could not reach {self.base_url}; check the address and that the server is on.",
             ) from error
+        # 2.
         if response.is_error:
             raise _http_error(response)
+        # 3.
         return _json_object(response)
 
 

@@ -51,11 +51,29 @@ class ResponseValidator:
     """Turns the raw text of the model into items, or rejects it."""
 
     def validate(self, raw: str, requested: int) -> ValidatedAnswer:
-        """Return the valid items; raise InvalidLLMResponseError if none can be used."""
+        """Return the valid items; raise InvalidLLMResponseError if none can be used.
+
+        Steps:
+            1. Find the JSON object in the raw text:
+                1.1. if there is a Markdown code block, look only inside it;
+                1.2. take from the first "{" to the last "}", dropping any sentence the
+                     model wrote around the object; no object -> reject.
+            2. Parse it and check the outer structure, an object with an "items" list;
+               otherwise reject.
+            3. Check each entry on its own (non-empty text, reversed flag), discarding the
+               malformed ones instead of the whole answer.
+            4. No valid entry -> reject.
+            5. Return the valid items, with a warning when fewer than requested came back
+               (more than requested are all kept).
+        """
+        # 1. and 2.
         answer = self._parse(raw)
+        # 3.
         items, discarded = _valid_items(answer.items)
+        # 4.
         if not items:
             raise InvalidLLMResponseError("it has no item with text")
+        # 5.
         return ValidatedAnswer(
             items=items, warning=_shortfall_warning(len(items), requested, discarded)
         )
@@ -70,9 +88,10 @@ class ResponseValidator:
 
 
 def _json_text(raw: str) -> str:
+    # 1.1.
     block = _CODE_BLOCK.search(raw)
     text = block.group(1) if block else raw
-    # Keep only the outermost object, dropping any sentence the model wrote around it.
+    # 1.2.
     start, end = text.find("{"), text.rfind("}")
     if start == -1 or end < start:
         raise InvalidLLMResponseError("it has no JSON object")

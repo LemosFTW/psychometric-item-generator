@@ -31,12 +31,24 @@ class BatchJobs:
         self.save_lock = threading.Lock()
 
     def run(self, batch_id: int) -> None:
-        """Run one batch; an unexpected error fails the batch instead of leaving it running."""
+        """Run one batch; an unexpected error fails the batch instead of leaving it running.
+
+        Steps:
+            1. Open a new database session (the request's session is already closed).
+            2. Assemble the batch service with the shared save lock.
+            3. Run the batch (see BatchService.run_batch).
+            4. On an unexpected error: log it, undo the half-made changes and mark the
+               batch as failed with batch_unexpected_error.
+        """
+        # 1.
         for session in self.database.session():
+            # 2.
             service = build_batch_service(session, self.cipher, self.registry, self.save_lock)
             try:
+                # 3.
                 service.run_batch(batch_id)
             except Exception:
+                # 4.
                 logger.exception("Batch %s failed unexpectedly", batch_id)
                 session.rollback()
                 service.fail_batch(

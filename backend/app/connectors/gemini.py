@@ -40,15 +40,26 @@ class GeminiConnector(LLMConnector):
         return HttpCall(url=url, headers=headers, body=body)
 
     def _extract_text(self, payload: dict[str, Any]) -> str:
+        """Return the text of the first candidate.
+
+        Steps:
+            1. A blocked prompt comes back with promptFeedback.blockReason and no
+               candidates -> connector_content_blocked.
+            2. Find candidates[0].content.parts; missing -> invalid response.
+            3. Join the text of every part; no text at all -> invalid response.
+        """
+        # 1.
         block_reason = (payload.get("promptFeedback") or {}).get("blockReason")
         if block_reason:
             raise ConnectorError(
                 "connector_content_blocked", f"The provider blocked the prompt ({block_reason})."
             )
+        # 2.
         try:
             parts = payload["candidates"][0]["content"]["parts"]
         except (KeyError, IndexError, TypeError) as error:
             raise invalid_response("no candidates[0].content.parts") from error
+        # 3.
         texts = [part["text"] for part in parts if isinstance(part, dict) and "text" in part]
         if not texts:
             raise invalid_response("the candidate has no text")

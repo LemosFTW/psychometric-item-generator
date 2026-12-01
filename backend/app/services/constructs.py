@@ -28,19 +28,42 @@ class ConstructService:
         return construct
 
     def create_construct(self, scale_id: int, data: ConstructInput) -> Construct:
-        """Add a construct to the scale; the acronym must be free within the scale."""
+        """Add a construct to the scale; the acronym must be free within the scale.
+
+        Steps:
+            1. Load the scale.
+            2. Refuse an acronym already used in this scale (RF02).
+            3. Store the construct (it may have no definition yet; see F2).
+        """
+        # 1.
         scale = self.scales.get_scale(scale_id)
+        # 2.
         self._ensure_acronym_is_free(scale_id, data.acronym)
+        # 3.
         construct = self.constructs.add(Construct(scale=scale, **data.model_dump()))
         self.constructs.commit()
         return construct
 
     def update_construct(self, scale_id: int, construct_id: int, data: ConstructInput) -> Construct:
-        """Replace the editable fields of a construct."""
+        """Replace the editable fields of a construct.
+
+        Steps:
+            1. Load the construct within its scale.
+            2. If the acronym changed:
+                2.1. refuse it when the construct already has batches, because the
+                     acronym is part of its item codes (RF08);
+                2.2. refuse an acronym used by another construct of the scale.
+            3. Copy every field and save.
+        """
+        # 1.
         construct = self.get_construct(scale_id, construct_id)
+        # 2.
         if data.acronym != construct.acronym:
+            # 2.1.
             self._ensure_acronym_can_change(construct)
+            # 2.2.
             self._ensure_acronym_is_free(scale_id, data.acronym)
+        # 3.
         for field, value in data.model_dump().items():
             setattr(construct, field, value)
         self.constructs.commit()

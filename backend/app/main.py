@@ -36,9 +36,21 @@ def create_app(
 
     Tests pass their own settings, database and connector registry (one whose HTTP client
     answers without network).
+
+    Steps:
+        1. Read the settings (from .env) unless given; a missing SECRET_KEY stops here.
+        2. Create the long-lived objects and keep them in `app.state`, where the
+           dependencies find them: database, cipher, connector registry, batch runner.
+        3. Allow the web client's origin (CORS).
+        4. Register the translation of service errors into HTTP answers.
+        5. Mount every router under /api.
+    On startup the lifespan fails batches left running; on shutdown it closes the HTTP
+    client of the connectors.
     """
+    # 1.
     settings = settings or load_settings()
 
+    # 2.
     app = FastAPI(title="Psychometric Item Generator", lifespan=_lifespan)
     app.state.settings = settings
     app.state.database = database or Database(settings.database_url)
@@ -48,13 +60,16 @@ def create_app(
         app.state.database, app.state.cipher, app.state.connector_registry
     )
 
+    # 3.
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    # 4.
     register_error_handlers(app)
+    # 5.
     for router in ROUTERS:
         app.include_router(router, prefix=API_PREFIX)
     return app
