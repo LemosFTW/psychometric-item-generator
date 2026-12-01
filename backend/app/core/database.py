@@ -1,0 +1,55 @@
+"""Database engine, session factory and declarative base for the ORM models."""
+
+from collections.abc import Iterator
+from pathlib import Path
+from typing import Any
+
+from sqlalchemy import Engine, create_engine, event
+from sqlalchemy.engine import make_url
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+from sqlalchemy.pool import StaticPool
+
+
+class Base(DeclarativeBase):
+    """Base class of every ORM model."""
+
+
+class Database:
+    """Owns the engine and hands out sessions; one instance per application."""
+
+    def __init__(self, url: str) -> None:
+        self.engine = _create_engine(url)
+        self._session_factory = sessionmaker(bind=self.engine, expire_on_commit=False)
+
+    def session(self) -> Iterator[Session]:
+        """Yield a session and close it afterwards (used as a FastAPI dependency)."""
+        with self._session_factory() as session:
+            yield session
+
+    def create_all(self) -> None:
+        """Create every table directly. Meant for tests; real databases use Alembic."""
+        Base.metadata.create_all(self.engine)
+
+
+def _create_engine(url: str) -> Engine:
+    parsed = make_url(url)
+    if parsed.get_backend_name() != "sqlite":
+        return create_engine(url)
+
+    in_memory = parsed.database in (None, "", ":memory:")
+    if in_memory:
+        # A single shared connection, otherwise each session would see an empty database.
+        engine = create_engine(url, connect_args={"check_same_thread": False}, poolclass=StaticPool)
+    else:
+        Path(str(parsed.database)).parent.mkdir(parents=True, exist_ok=True)
+        engine = create_engine(url, connect_args={"check_same_thread": False})
+
+    event.listen(engine, "connect", _enable_sqlite_foreign_keys)
+    return engine
+
+
+def _enable_sqlite_foreign_keys(dbapi_connection: Any, _record: Any) -> None:
+    # SQLite ignores foreign keys unless this pragma is set on every connection.
+    cursor = dbapi_connection.cursor()
+    cursor.execute("PRAGMA foreign_keys=ON")
+    cursor.close()

@@ -1,0 +1,63 @@
+"""Application settings, read from environment variables or the `.env` file."""
+
+from pathlib import Path
+
+from cryptography.fernet import Fernet
+from pydantic import Field, SecretStr, ValidationError, field_validator
+from pydantic_core import ErrorDetails
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
+DEFAULT_DATA_DIR = PROJECT_ROOT / "data"
+DEFAULT_ENV_FILE = PROJECT_ROOT / ".env"
+
+
+class ConfigurationError(RuntimeError):
+    """Raised when the application cannot start because of missing or invalid settings."""
+
+
+class Settings(BaseSettings):
+    """Settings shared by the whole backend."""
+
+    model_config = SettingsConfigDict(env_file_encoding="utf-8", extra="ignore")
+
+    secret_key: SecretStr = Field(
+        description="Fernet key used to encrypt the API keys stored in the database.",
+    )
+    database_url: str = Field(
+        default=f"sqlite:///{DEFAULT_DATA_DIR / 'app.db'}",
+        description="SQLAlchemy connection URL. SQLite by default; PostgreSQL also works.",
+    )
+    port: int = Field(default=8000, ge=1, le=65535)
+    cors_origins: list[str] = Field(default_factory=lambda: ["http://localhost:5173"])
+
+    @field_validator("secret_key")
+    @classmethod
+    def _validate_fernet_key(cls, value: SecretStr) -> SecretStr:
+        try:
+            Fernet(value.get_secret_value().encode())
+        except ValueError as error:
+            raise ValueError(
+                "SECRET_KEY inválida: deve ser uma chave Fernet (32 bytes em base64). "
+                "Gere uma com o comando indicado no README."
+            ) from error
+        return value
+
+
+def load_settings(env_file: Path | None = DEFAULT_ENV_FILE) -> Settings:
+    """Load the settings, turning validation problems into a readable startup error.
+
+    Environment variables take precedence over the values in `env_file`.
+    """
+    try:
+        return Settings(_env_file=env_file)
+    except ValidationError as error:
+        problems = "; ".join(_describe(detail) for detail in error.errors())
+        raise ConfigurationError(f"Configuração inválida: {problems}") from error
+
+
+def _describe(detail: ErrorDetails) -> str:
+    field = ".".join(str(part) for part in detail["loc"]).upper()
+    if detail["type"] == "missing":
+        return f"{field} ausente (defina no arquivo .env)"
+    return f"{field}: {detail['msg']}"
