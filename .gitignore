@@ -1,0 +1,30 @@
+# Documentos de trabalho locais (fora do versionamento)
+docs/relatorio-final.md
+TODO.md
+
+# Banco de dados local (SQLite) e configurações
+data/
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Node / frontend
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Sistema e editores
+.DS_Store
+.vscode/
+.idea/
