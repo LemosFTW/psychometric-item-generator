@@ -1,0 +1,55 @@
+"""Batch: one generation request, kept with everything needed to reproduce it."""
+
+from datetime import datetime
+from typing import TYPE_CHECKING, Any
+
+from sqlalchemy import JSON, ForeignKey, String, Text
+from sqlalchemy.orm import Mapped, mapped_column, relationship
+
+from app.core.database import Base
+from app.models.base import Timestamp, string_enum, utc_now
+from app.models.enums import BatchStatus
+
+if TYPE_CHECKING:
+    from app.models.connector import Connector
+    from app.models.construct import Construct
+    from app.models.item import Item
+
+
+class Batch(Base):
+    """A generation batch and its full record: parameters, prompt and raw answer (RF09, RNF04)."""
+
+    __tablename__ = "batches"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    construct_id: Mapped[int] = mapped_column(
+        ForeignKey("constructs.id", ondelete="CASCADE"), index=True
+    )
+    # The connector may be deleted later; the batch keeps the model name on its own.
+    connector_id: Mapped[int | None] = mapped_column(
+        ForeignKey("connectors.id", ondelete="SET NULL")
+    )
+    model_used: Mapped[str] = mapped_column(String(200))
+    requested_count: Mapped[int]
+    reversed_ratio: Mapped[float] = mapped_column(default=0.0)
+    response_format: Mapped[dict[str, Any] | None] = mapped_column(JSON)
+    extra_instructions: Mapped[str | None] = mapped_column(Text)
+    prompt: Mapped[str] = mapped_column(Text)
+    raw_response: Mapped[str | None] = mapped_column(Text)
+    status: Mapped[BatchStatus] = mapped_column(
+        string_enum(BatchStatus), default=BatchStatus.RUNNING
+    )
+    error_message: Mapped[str | None] = mapped_column(Text)
+    warning_message: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(Timestamp, default=utc_now)
+    finished_at: Mapped[datetime | None] = mapped_column(Timestamp)
+
+    construct: Mapped["Construct"] = relationship(back_populates="batches")
+    connector: Mapped["Connector | None"] = relationship()
+    items: Mapped[list["Item"]] = relationship(
+        back_populates="batch",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+        order_by="Item.id",
+        foreign_keys="Item.batch_id",
+    )
