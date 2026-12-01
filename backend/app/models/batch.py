@@ -29,7 +29,11 @@ class Batch(Base):
     connector_id: Mapped[int | None] = mapped_column(
         ForeignKey("connectors.id", ondelete="SET NULL")
     )
+    # Copied from the connector when the batch starts, so the history survives later edits
+    # or the deletion of the connector (RF09, RNF04).
+    connector_name: Mapped[str | None] = mapped_column(String(200))
     model_used: Mapped[str] = mapped_column(String(200))
+    temperature: Mapped[float | None]
     requested_count: Mapped[int]
     reversed_ratio: Mapped[float] = mapped_column(default=0.0)
     response_format: Mapped[dict[str, Any] | None] = mapped_column(JSON)
@@ -39,6 +43,8 @@ class Batch(Base):
     status: Mapped[BatchStatus] = mapped_column(
         string_enum(BatchStatus), default=BatchStatus.RUNNING
     )
+    # Stable code of the failure, so the client can explain it in Portuguese.
+    error_code: Mapped[str | None] = mapped_column(String(64))
     error_message: Mapped[str | None] = mapped_column(Text)
     warning_message: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(Timestamp, default=utc_now)
@@ -53,3 +59,8 @@ class Batch(Base):
         order_by="Item.id",
         foreign_keys="Item.batch_id",
     )
+
+    @property
+    def item_count(self) -> int:
+        """Number of items this batch generated."""
+        return len(self.items)

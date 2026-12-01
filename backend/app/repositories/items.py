@@ -34,3 +34,8 @@ class ItemRepository(Repository[Item]):
         if status is not None:
             query = query.where(Item.status == status)
         return self.session.scalars(query.order_by(Construct.id, Item.id)).all()
+
+    def codes_in_scale(self, scale_id: int) -> set[str]:
+        """Return every item code used in the scale, wherever the item is now (RF08)."""
+        query = select(Item.code).join(Construct, Item.construct_id == Construct.id)
+        return set(self.session.scalars(query.where(Construct.scale_id == scale_id)).all())

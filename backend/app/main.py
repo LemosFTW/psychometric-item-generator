@@ -7,7 +7,8 @@ import httpx
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import connectors, constructs, health, scales
+from app.api import batches, connectors, constructs, health, scales
+from app.api.batch_jobs import BatchJobs
 from app.api.errors import register_error_handlers
 from app.connectors import ConnectorRegistry
 from app.core.config import Settings, load_settings
@@ -16,7 +17,13 @@ from app.core.database import Database
 
 API_PREFIX = "/api"
 # Each router declares its own prefix (e.g. "/scales"); all of them live under API_PREFIX.
-ROUTERS: list[APIRouter] = [health.router, scales.router, constructs.router, connectors.router]
+ROUTERS: list[APIRouter] = [
+    health.router,
+    scales.router,
+    constructs.router,
+    batches.router,
+    connectors.router,
+]
 
 
 def create_app(
@@ -36,6 +43,9 @@ def create_app(
     app.state.database = database or Database(settings.database_url)
     app.state.cipher = SecretCipher(settings.secret_key.get_secret_value())
     app.state.connector_registry = connector_registry or ConnectorRegistry(httpx.Client())
+    app.state.batch_jobs = BatchJobs(
+        app.state.database, app.state.cipher, app.state.connector_registry
+    )
 
     app.add_middleware(
         CORSMiddleware,
@@ -51,6 +61,8 @@ def create_app(
 
 @asynccontextmanager
 async def _lifespan(app: FastAPI) -> AsyncIterator[None]:
+    jobs: BatchJobs = app.state.batch_jobs
+    jobs.fail_interrupted()
     yield
     # The connectors share one HTTP client (connection pooling); close it on shutdown.
     registry: ConnectorRegistry = app.state.connector_registry

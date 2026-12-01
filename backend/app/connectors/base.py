@@ -78,7 +78,9 @@ class LLMConnector(ABC):
 
     def test_connection(self) -> None:
         """Make a short request; raise ConnectorError if the provider cannot answer (F1)."""
-        self.generate(GenerationRequest(prompt="Reply with the word OK.", max_tokens=16))
+        # The answer is one word, but models that think first spend tokens before it, so
+        # a tight limit would make a working connector fail the test.
+        self.generate(GenerationRequest(prompt="Reply with the word OK.", max_tokens=1024))
 
     @abstractmethod
     def _build_call(self, request: GenerationRequest) -> HttpCall:

@@ -35,6 +35,10 @@ class ConnectorService:
             raise NotFoundError("connector_not_found", "Connector not found.")
         return connector
 
+    def get_default_connector(self) -> Connector | None:
+        """Return the connector preselected for new batches, if any."""
+        return self.connectors.get_default()
+
     def create_connector(self, data: ConnectorInput) -> Connector:
         """Store a new connector; the first one becomes the default."""
         provider = self._provider(data.provider_type)

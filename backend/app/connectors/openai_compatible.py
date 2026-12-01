@@ -16,7 +16,12 @@ from app.connectors.base import (
 
 
 class OpenAICompatibleConnector(LLMConnector):
-    """POST {base_url}/chat/completions; the API key is optional for local servers."""
+    """POST {base_url}/chat/completions; the API key is optional for local servers.
+
+    No token limit is sent: OpenAI's reasoning models reject `max_tokens` (they expect
+    `max_completion_tokens`), while local servers only know `max_tokens`. Without a limit,
+    every server lets the model finish its answer.
+    """
 
     info = ProviderInfo(
         provider_type="openai_compatible",
@@ -33,7 +38,6 @@ class OpenAICompatibleConnector(LLMConnector):
         body: dict[str, Any] = {
             "model": self.config.model,
             "messages": [{"role": "user", "content": request.prompt}],
-            "max_tokens": request.max_tokens,
         }
         if self.config.temperature is not None:
             body["temperature"] = self.config.temperature

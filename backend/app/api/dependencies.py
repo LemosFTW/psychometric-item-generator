@@ -5,7 +5,8 @@ through these functions, so tests can swap any of them with `dependency_override
 """
 
 from collections.abc import Iterator
-from typing import Annotated
+from contextlib import AbstractContextManager
+from typing import Annotated, Any
 
 from fastapi import Depends, Request
 from sqlalchemy.orm import Session
@@ -14,7 +15,15 @@ from app.connectors import ConnectorRegistry
 from app.core.config import Settings
 from app.core.crypto import SecretCipher
 from app.core.database import Database
-from app.repositories import ConnectorRepository, ConstructRepository, ScaleRepository
+from app.generation import ItemCodeGenerator, PromptBuilder, ResponseValidator
+from app.repositories import (
+    BatchRepository,
+    ConnectorRepository,
+    ConstructRepository,
+    ItemRepository,
+    ScaleRepository,
+)
+from app.services.batches import BatchService
 from app.services.connectors import ConnectorService
 from app.services.constructs import ConstructService
 from app.services.scales import ScaleService
@@ -78,3 +87,37 @@ def get_connector_service(
 
 
 ConnectorServiceDep = Annotated[ConnectorService, Depends(get_connector_service)]
+
+
+def build_batch_service(
+    session: Session,
+    cipher: SecretCipher,
+    registry: ConnectorRegistry,
+    save_lock: AbstractContextManager[Any] | None = None,
+) -> BatchService:
+    """Assemble the batch service; used by the routes and by the background jobs."""
+    items = ItemRepository(session)
+    constructs = ConstructService(
+        ConstructRepository(session), ScaleService(ScaleRepository(session))
+    )
+    connectors = ConnectorService(ConnectorRepository(session), cipher, registry)
+    return BatchService(
+        batches=BatchRepository(session),
+        items=items,
+        constructs=constructs,
+        connectors=connectors,
+        prompt_builder=PromptBuilder(),
+        validator=ResponseValidator(),
+        code_generator=ItemCodeGenerator(items),
+        save_lock=save_lock,
+    )
+
+
+def get_batch_service(
+    session: SessionDep, cipher: CipherDep, registry: ConnectorRegistryDep
+) -> BatchService:
+    """Build the batch service on the request's session (starting and reading batches)."""
+    return build_batch_service(session, cipher, registry)
+
+
+BatchServiceDep = Annotated[BatchService, Depends(get_batch_service)]

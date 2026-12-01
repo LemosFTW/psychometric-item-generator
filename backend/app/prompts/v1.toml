@@ -1,0 +1,80 @@
+# Prompt texts, version 1. Placeholders use string.Template syntax ($name).
+# Texts use TOML literal strings ('''): written exactly as shown, with no escape sequences.
+# A new version goes in a new file (v2.toml) so the batches made with v1 stay explainable.
+
+# Main prompt of a generation. The *_section values are empty when the user left that part blank.
+generate_items = '''
+You are helping a researcher write candidate items for a psychometric scale.
+
+Construct: $construct_name
+Definition: $definition
+$examples_section$referent_section
+Task: write $count new items that measure this construct. $reversed_instruction
+
+$format_instruction
+
+Write every item in this language: $language.
+Each item must express a single idea, be clear and short, and stay within the definition above.
+Do not repeat items and do not copy the reference items.
+$extra_section
+Answer only with JSON in exactly this shape, with no other text before or after it:
+{"items": [{"text": "the item", "reversed": false}]}
+Set "reversed" to true only for reverse-keyed items.
+'''
+
+# Optional sections. Each starts with an empty line so it sits apart from the text before it.
+examples = '''
+
+Reference items, for tone and length only:
+$examples
+'''
+
+referent = '''
+
+The items refer to: $referent.
+'''
+
+# How many items must be reverse-keyed.
+reversed_none = '''
+None of the items should be reverse-keyed.
+'''
+
+reversed_some = '''
+Exactly $reversed_count of them must be reverse-keyed: worded in the opposite direction of the construct, so that a higher answer indicates a lower level of it. The other items are worded in the direction of the construct.
+'''
+
+extra_instructions = '''
+
+Additional instructions from the researcher:
+$instructions
+'''
+
+# One text per response format (app/response_formats/), named by its prompt_template.
+format_likert = '''
+Response format: respondents rate how much they agree with each item on a $points-point Likert scale, from "strongly disagree" to "strongly agree". Write each item as a statement that can be agreed or disagreed with.
+'''
+
+format_frequency = '''
+Response format: respondents say how often each item applies to them on a $points-point scale, from "never" to "always". Write each item as a behavior, thought or feeling that can happen more or less often, without frequency words such as "always" or "often".
+'''
+
+format_intensity = '''
+Response format: respondents say how strongly each item applies to them on a $points-point scale, from "not at all" to "extremely". Write each item so that it can be answered with a degree of intensity, without intensity words such as "very" or "extremely".
+'''
+
+format_semantic_differential = '''
+Response format: semantic differential with $points points. Each item is a pair of opposite adjectives or short phrases, written as "left pole - right pole". In a regular item the right pole indicates a higher level of the construct; in a reverse-keyed item the left pole does.
+'''
+
+format_dichotomous = '''
+Response format: respondents answer each item with $answers. Write each item so that either answer is clearly possible.
+'''
+
+format_other = '''
+Response format, as described by the researcher: $description
+Write the items so that they fit this format.
+'''
+
+format_none = '''
+Response format: not defined yet. Write each item as a neutral declarative statement that does not assume any particular response format.
+'''

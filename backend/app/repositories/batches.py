@@ -4,7 +4,7 @@ from collections.abc import Sequence
 
 from sqlalchemy import select
 
-from app.models import Batch
+from app.models import Batch, BatchStatus
 from app.repositories.base import Repository
 
 
@@ -20,4 +20,9 @@ class BatchRepository(Repository[Batch]):
             .where(Batch.construct_id == construct_id)
             .order_by(Batch.created_at.desc(), Batch.id.desc())
         )
+        return self.session.scalars(query).all()
+
+    def list_by_status(self, status: BatchStatus) -> Sequence[Batch]:
+        """Return the batches in one status, oldest first."""
+        query = select(Batch).where(Batch.status == status).order_by(Batch.id)
         return self.session.scalars(query).all()

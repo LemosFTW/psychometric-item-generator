@@ -34,7 +34,6 @@ def test_given_local_server_without_key_when_generating_then_posts_chat_and_retu
     assert stub.last_body == {
         "model": "llama3",
         "messages": [{"role": "user", "content": "Gere itens"}],
-        "max_tokens": 100,
     }
 
 
