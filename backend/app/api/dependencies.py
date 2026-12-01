@@ -26,6 +26,7 @@ from app.repositories import (
 from app.services.batches import BatchService
 from app.services.connectors import ConnectorService
 from app.services.constructs import ConstructService
+from app.services.items import ItemService
 from app.services.scales import ScaleService
 
 
@@ -121,3 +122,13 @@ def get_batch_service(
 
 
 BatchServiceDep = Annotated[BatchService, Depends(get_batch_service)]
+
+
+def get_item_service(
+    session: SessionDep, scale_service: ScaleServiceDep, construct_service: ConstructServiceDep
+) -> ItemService:
+    """Build the item review service on the request's session."""
+    return ItemService(ItemRepository(session), scale_service, construct_service)
+
+
+ItemServiceDep = Annotated[ItemService, Depends(get_item_service)]

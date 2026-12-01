@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from typing import Protocol
 
 from app.connectors import ConnectorConfig, LLMConnector, ProviderInfo
-from app.models import Batch, BatchStatus, Connector, Construct, Item, Scale
+from app.models import Batch, BatchStatus, Connector, Construct, Item, ItemStatus, Scale
 
 
 class ScaleStore(Protocol):
@@ -81,6 +81,21 @@ class ItemStore(Protocol):
 
     def add(self, entity: Item) -> Item: ...
     def codes_in_scale(self, scale_id: int) -> set[str]: ...
+
+
+class ItemReviewStore(Protocol):
+    """Items as the review screen reads and changes them."""
+
+    def get(self, entity_id: int) -> Item | None: ...
+    def list_by_scale(
+        self,
+        scale_id: int,
+        status: ItemStatus | None = None,
+        *,
+        construct_id: int | None = None,
+        batch_id: int | None = None,
+    ) -> Sequence[Item]: ...
+    def commit(self) -> None: ...
 
 
 class ConstructProvider(Protocol):

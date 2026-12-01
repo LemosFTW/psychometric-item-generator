@@ -40,3 +40,13 @@ class Item(Base):
     batch: Mapped["Batch"] = relationship(back_populates="items", foreign_keys=[batch_id])
     construct: Mapped["Construct"] = relationship(foreign_keys=[construct_id])
     duplicate_of: Mapped["Item | None"] = relationship(remote_side=[id])
+
+    @property
+    def is_edited(self) -> bool:
+        """Whether the researcher changed the text the model generated."""
+        return self.text != self.original_text
+
+    @property
+    def duplicate_of_code(self) -> str | None:
+        """Code of the item this one repeats, shown next to the duplicate mark."""
+        return self.duplicate_of.code if self.duplicate_of else None

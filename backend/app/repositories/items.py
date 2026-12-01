@@ -27,12 +27,23 @@ class ItemRepository(Repository[Item]):
         query = select(Item).where(Item.batch_id == batch_id).order_by(Item.id)
         return self.session.scalars(query).all()
 
-    def list_by_scale(self, scale_id: int, status: ItemStatus | None = None) -> Sequence[Item]:
-        """Return the items of every construct of a scale, grouped by construct."""
+    def list_by_scale(
+        self,
+        scale_id: int,
+        status: ItemStatus | None = None,
+        *,
+        construct_id: int | None = None,
+        batch_id: int | None = None,
+    ) -> Sequence[Item]:
+        """Return the items of a scale, grouped by construct; each filter is optional."""
         query = select(Item).join(Construct, Item.construct_id == Construct.id)
         query = query.where(Construct.scale_id == scale_id)
         if status is not None:
             query = query.where(Item.status == status)
+        if construct_id is not None:
+            query = query.where(Item.construct_id == construct_id)
+        if batch_id is not None:
+            query = query.where(Item.batch_id == batch_id)
         return self.session.scalars(query.order_by(Construct.id, Item.id)).all()
 
     def codes_in_scale(self, scale_id: int) -> set[str]:
