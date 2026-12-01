@@ -18,6 +18,7 @@ class Database:
     """Owns the engine and hands out sessions; one instance per application."""
 
     def __init__(self, url: str) -> None:
+        """Connect to `url`; for a SQLite file, create its folder if it does not exist."""
         self.engine = _create_engine(url)
         self._session_factory = sessionmaker(bind=self.engine, expire_on_commit=False)
 

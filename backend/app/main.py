@@ -10,9 +10,6 @@ from app.core.database import Database
 
 API_PREFIX = "/api"
 
-def build_api_endpoint(**kargs: str) -> str:
-    """Build the API endpoint URL from the given keyword arguments."""
-    return f"{API_PREFIX}/" + "/".join(kargs.values())
 
 def create_app(settings: Settings | None = None, database: Database | None = None) -> FastAPI:
     """Build the FastAPI application; tests pass their own settings and database."""
@@ -29,5 +26,5 @@ def create_app(settings: Settings | None = None, database: Database | None = Non
         allow_methods=["*"],
         allow_headers=["*"],
     )
-    app.include_router(health.router, prefix=build_api_endpoint())
+    app.include_router(health.router, prefix=API_PREFIX)
     return app
