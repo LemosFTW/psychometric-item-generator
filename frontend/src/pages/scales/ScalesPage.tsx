@@ -1,5 +1,8 @@
-import { EmptyNotice, ErrorNotice, LoadingNotice } from "../components/QueryNotice";
-import { useScales } from "../hooks/useScales";
+import { Link } from "react-router-dom";
+
+import { PageHeader } from "../../components/PageHeader";
+import { EmptyNotice, ErrorNotice, LoadingNotice } from "../../components/QueryNotice";
+import { useScales } from "../../hooks/useScales";
 
 /** Escalas: the scales being built (Tarefa 4). */
 export function ScalesPage() {
@@ -7,15 +10,16 @@ export function ScalesPage() {
 
   return (
     <section className="page" aria-labelledby="scales-title">
-      <header className="page-header">
-        <h1 id="scales-title" className="page-title">
-          Escalas
-        </h1>
-        <p className="page-lead">
-          Cada escala reúne os construtos que você quer medir. Os itens são gerados e revisados por
-          construto.
-        </p>
-      </header>
+      <PageHeader
+        title="Escalas"
+        titleId="scales-title"
+        lead="Cada escala reúne os construtos que você quer medir. Os itens são gerados e revisados por construto."
+        actions={
+          <Link className="button button-primary" to="/escalas/nova">
+            Nova escala
+          </Link>
+        }
+      />
 
       {scales.isPending && <LoadingNotice>Carregando escalas…</LoadingNotice>}
       {scales.isError && <ErrorNotice error={scales.error} />}
@@ -28,7 +32,9 @@ export function ScalesPage() {
         <ul className="record-list" aria-label="Escalas cadastradas">
           {scales.data.map((scale) => (
             <li key={scale.id}>
-              <span className="record-title">{scale.name}</span>
+              <Link className="record-title" to={`/escalas/${scale.id}`}>
+                {scale.name}
+              </Link>
               <p className="record-meta">Itens em {scale.item_language}</p>
               {scale.description && <p className="page-lead">{scale.description}</p>}
             </li>

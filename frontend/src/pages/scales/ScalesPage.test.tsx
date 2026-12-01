@@ -1,9 +1,9 @@
 import { screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 
-import { aScale } from "../test/fixtures";
-import { renderApp } from "../test/renderApp";
-import { server } from "../test/server";
+import { aScale } from "../../test/fixtures";
+import { renderApp } from "../../test/renderApp";
+import { server } from "../../test/server";
 
 describe("ScalesPage", () => {
   test("given scales in the API, when opening Escalas, then each one is listed", async () => {

@@ -127,3 +127,352 @@ a {
   gap: var(--space-2);
   color: var(--color-graphite);
 }
+
+/* Page header pieces */
+
+.page-context {
+  color: var(--color-graphite-soft);
+  font-size: var(--text-small);
+}
+
+.page-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.page-section-title {
+  font-size: var(--text-title);
+  font-weight: 700;
+}
+
+/* Buttons and actions */
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.5rem;
+  padding: var(--space-2) var(--space-4);
+  border: 1.5px solid var(--color-graphite);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-graphite);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-graphite) 8%, transparent);
+}
+
+.button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+.button-primary {
+  background: var(--color-graphite);
+  color: var(--color-paper);
+}
+
+.button-primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--color-graphite) 85%, var(--color-form-ink));
+}
+
+.button-danger {
+  border-color: var(--color-error);
+  color: var(--color-error);
+}
+
+.button-small {
+  min-height: 2rem;
+  padding: var(--space-1) var(--space-3);
+  font-size: var(--text-small);
+}
+
+.link-button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-form-ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+  cursor: pointer;
+}
+
+/* Forms */
+
+.form {
+  display: grid;
+  gap: var(--space-6);
+  max-width: 44rem;
+}
+
+.form fieldset {
+  display: grid;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.form legend {
+  margin-bottom: var(--space-2);
+  font-weight: 700;
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+}
+
+.field label,
+.choice {
+  font-weight: 600;
+}
+
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 1.5px solid var(--color-rule);
+  border-bottom-color: var(--color-form-ink);
+  border-radius: var(--radius);
+  background: #fff;
+  color: var(--color-graphite);
+  font: inherit;
+}
+
+.field textarea {
+  min-height: 7rem;
+  resize: vertical;
+}
+
+.field-hint {
+  max-width: var(--measure);
+  color: var(--color-graphite-soft);
+  font-size: var(--text-small);
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--space-4);
+}
+
+.choice {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 500;
+}
+
+.choice input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--color-graphite);
+}
+
+/* Tabs */
+
+.tabs {
+  display: flex;
+  gap: var(--space-6);
+  border-bottom: 1px solid var(--color-rule);
+}
+
+.tab {
+  padding: var(--space-2) 0;
+  margin-bottom: -1px;
+  border-bottom: 3px solid transparent;
+  color: var(--color-graphite-soft);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tab[aria-current="page"] {
+  border-bottom-color: var(--color-graphite);
+  color: var(--color-graphite);
+}
+
+/* Dialog */
+
+.dialog {
+  width: min(34rem, calc(100vw - 2rem));
+  padding: var(--space-6);
+  border: 2px solid var(--color-form-ink);
+  border-radius: var(--radius);
+  background: var(--color-paper);
+  color: var(--color-graphite);
+}
+
+.dialog::backdrop {
+  background: rgb(38 43 48 / 45%);
+}
+
+.dialog-title {
+  font-size: var(--text-large);
+  margin-bottom: var(--space-3);
+}
+
+.dialog-body {
+  display: grid;
+  gap: var(--space-3);
+  margin-bottom: var(--space-6);
+}
+
+/* Records with details: definitions, prompts, raw answers */
+
+.definition {
+  display: grid;
+  gap: var(--space-4);
+  max-width: var(--measure);
+}
+
+.definition dt {
+  font-weight: 700;
+}
+
+.definition dd {
+  margin: 0;
+}
+
+details > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.preformatted {
+  max-height: 24rem;
+  overflow: auto;
+  margin: var(--space-2) 0 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-rule);
+  background: #fff;
+  font: inherit;
+  font-size: var(--text-small);
+  white-space: pre-wrap;
+}
+
+.status-line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.warning-text {
+  color: var(--color-error);
+  font-size: var(--text-small);
+}
+
+/* Item rows: code, bubble, text and actions, like a line of the questionnaire */
+
+.item-row {
+  display: grid;
+  grid-template-columns: 4.5rem 1.2rem minmax(0, 1fr);
+  column-gap: var(--space-3);
+  row-gap: var(--space-2);
+  align-items: baseline;
+}
+
+.item-code {
+  font-weight: 700;
+}
+
+.item-text {
+  max-width: var(--measure);
+}
+
+.item-row[data-status="discarded"] .item-text {
+  color: var(--color-graphite-soft);
+  text-decoration: line-through;
+}
+
+.item-extra {
+  grid-column: 3;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.item-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  color: var(--color-graphite-soft);
+  font-size: var(--text-small);
+}
+
+.filters {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-4);
+  max-width: 48rem;
+}
+
+/* Comparison: two batches side by side, one column each on small screens */
+
+.comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
+  gap: var(--space-8);
+}
+
+.comparison > section {
+  display: grid;
+  align-content: start;
+  gap: var(--space-4);
+}
+
+.outcome {
+  display: grid;
+  gap: var(--space-1);
+}
+
+/* Batch parameters: term and value side by side */
+.parameters {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: var(--space-2) var(--space-4);
+  margin: 0;
+}
+
+.parameters dt {
+  color: var(--color-graphite-soft);
+}
+
+.parameters dd {
+  margin: 0;
+}
+
+/* Review actions: decisions are buttons, the rest are quieter text actions */
+.item-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--text-small);
+}
+
+.item-actions .decisions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.item-actions .choice {
+  font-weight: 600;
+}

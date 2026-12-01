@@ -1,9 +1,9 @@
 import { screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 
-import { aConnector } from "../test/fixtures";
-import { renderApp } from "../test/renderApp";
-import { server } from "../test/server";
+import { aConnector } from "../../test/fixtures";
+import { renderApp } from "../../test/renderApp";
+import { server } from "../../test/server";
 
 describe("ConnectorsPage", () => {
   test("given connectors in the API, when opening Conectores, then provider names are in Portuguese and the default is marked", async () => {

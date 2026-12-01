@@ -1,0 +1,69 @@
+import { useNavigate } from "react-router-dom";
+
+import { PageHeader } from "../../components/PageHeader";
+import { ErrorNotice, LoadingNotice } from "../../components/QueryNotice";
+import {
+  useConnector,
+  useCreateConnector,
+  useProviders,
+  useUpdateConnector,
+} from "../../hooks/useConnectors";
+import { useNumberParam } from "../../lib/useNumberParam";
+import { ConnectorForm } from "./ConnectorForm";
+
+/** Novo conector (Tarefa 3). */
+export function ConnectorCreatePage() {
+  const navigate = useNavigate();
+  const providers = useProviders();
+  const create = useCreateConnector();
+
+  return (
+    <section className="page" aria-labelledby="connector-form-title">
+      <PageHeader title="Novo conector" titleId="connector-form-title" />
+      {providers.isPending && <LoadingNotice>Carregando provedores…</LoadingNotice>}
+      {providers.isError && <ErrorNotice error={providers.error} />}
+      {providers.data && (
+        <ConnectorForm
+          providers={providers.data}
+          submitLabel="Salvar conector"
+          busy={create.isPending}
+          error={create.error}
+          onSubmit={(data) =>
+            create.mutate(data, { onSuccess: () => void navigate("/conectores") })
+          }
+        />
+      )}
+    </section>
+  );
+}
+
+/** Editar conector. */
+export function ConnectorEditPage() {
+  const connectorId = useNumberParam("connectorId");
+  const navigate = useNavigate();
+  const providers = useProviders();
+  const connector = useConnector(connectorId);
+  const update = useUpdateConnector(connectorId);
+  const loading = providers.isPending || connector.isPending;
+
+  return (
+    <section className="page" aria-labelledby="connector-form-title">
+      <PageHeader title="Editar conector" titleId="connector-form-title" />
+      {loading && <LoadingNotice>Carregando conector…</LoadingNotice>}
+      {providers.isError && <ErrorNotice error={providers.error} />}
+      {connector.isError && <ErrorNotice error={connector.error} />}
+      {providers.data && connector.data && (
+        <ConnectorForm
+          providers={providers.data}
+          initial={connector.data}
+          submitLabel="Salvar alterações"
+          busy={update.isPending}
+          error={update.error}
+          onSubmit={(data) =>
+            update.mutate(data, { onSuccess: () => void navigate("/conectores") })
+          }
+        />
+      )}
+    </section>
+  );
+}

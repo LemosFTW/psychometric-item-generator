@@ -33,3 +33,16 @@ afterEach(() => {
 afterAll(() => {
   server.close();
 });
+
+// jsdom has <dialog> but not its modal methods; this is enough for the tests.
+const dialogPrototype: Partial<HTMLDialogElement> = HTMLDialogElement.prototype;
+if (!("showModal" in dialogPrototype) || dialogPrototype.showModal === undefined) {
+  Object.assign(dialogPrototype, {
+    showModal(this: HTMLDialogElement) {
+      this.setAttribute("open", "");
+    },
+    close(this: HTMLDialogElement) {
+      this.removeAttribute("open");
+    },
+  });
+}
