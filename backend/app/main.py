@@ -14,6 +14,7 @@ from app.connectors import ConnectorRegistry
 from app.core.config import Settings, load_settings
 from app.core.crypto import SecretCipher
 from app.core.database import Database
+from app.core.web_client import SinglePageApp
 
 API_PREFIX = "/api"
 # Each router declares its own prefix (e.g. "/scales"); all of them live under API_PREFIX.
@@ -45,6 +46,7 @@ def create_app(
         3. Allow the web client's origin (CORS).
         4. Register the translation of service errors into HTTP answers.
         5. Mount every router under /api.
+        6. If the web client was built (frontend/dist), serve it at /, after the API.
     On startup the lifespan fails batches left running; on shutdown it closes the HTTP
     client of the connectors.
     """
@@ -73,6 +75,10 @@ def create_app(
     # 5.
     for router in ROUTERS:
         app.include_router(router, prefix=API_PREFIX)
+    # 6.
+    dist = settings.frontend_dist
+    if dist is not None and (dist / "index.html").is_file():
+        app.mount("/", SinglePageApp(directory=dist, html=True), name="web-client")
     return app
 
 

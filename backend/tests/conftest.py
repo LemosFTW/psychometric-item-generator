@@ -27,6 +27,8 @@ def settings(secret_key: str) -> Settings:
         _env_file=None,
         secret_key=SecretStr(secret_key),
         database_url="sqlite:///:memory:",
+        # Tests never depend on whether frontend/dist happens to be built on this machine.
+        frontend_dist=None,
     )
 
 

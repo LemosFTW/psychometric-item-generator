@@ -21,6 +21,20 @@ def test_given_no_secret_key_when_loading_settings_then_error_names_the_missing_
         load_settings(env_file=None)
 
 
+def test_given_empty_secret_key_line_when_loading_settings_then_it_is_reported_missing(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Given: the line "SECRET_KEY=" from .env.example, left unfilled
+    monkeypatch.setenv("SECRET_KEY", "")
+
+    # When / Then
+    with pytest.raises(ConfigurationError) as raised:
+        load_settings(env_file=None)
+    assert str(raised.value) == (
+        "Invalid configuration: SECRET_KEY is missing (set it in the .env file)"
+    )
+
+
 def test_given_malformed_secret_key_when_loading_settings_then_error_explains_the_format(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

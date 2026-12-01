@@ -1,12 +1,12 @@
 from pathlib import Path
 
+from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.config import Config
 from alembic.migration import MigrationContext
 from sqlalchemy import inspect
 
 import app.models  # noqa: F401  # registers the tables in Base.metadata
-from alembic import command
 from app.core.database import Base, Database
 
 BACKEND_DIR = Path(__file__).resolve().parents[3]

@@ -1,0 +1,25 @@
+# Gerador de Itens: `docker compose up -d` sobe o servidor e a interface.
+# Configuração no arquivo .env (copie de .env.example); os dados ficam na pasta data/.
+services:
+  backend:
+    build: ./backend
+    env_file: .env
+    environment:
+      # SQLite em data/app.db, a menos que o .env aponte para outro banco (PostgreSQL).
+      DATABASE_URL: ${DATABASE_URL:-sqlite:////srv/data/app.db}
+    volumes:
+      - ./data:/srv/data
+    extra_hosts:
+      # Deixa o container alcançar modelos locais do computador (Ollama, LM Studio) em
+      # http://host.docker.internal:<porta>/v1 também no Linux.
+      - "host.docker.internal:host-gateway"
+    restart: unless-stopped
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "${PORT:-8000}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
