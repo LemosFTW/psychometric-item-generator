@@ -7,7 +7,7 @@ import httpx
 from fastapi import APIRouter, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api import batches, connectors, constructs, health, items, scales
+from app.api import batches, connectors, constructs, exports, health, items, scales
 from app.api.batch_jobs import BatchJobs
 from app.api.errors import register_error_handlers
 from app.connectors import ConnectorRegistry
@@ -23,6 +23,7 @@ ROUTERS: list[APIRouter] = [
     constructs.router,
     batches.router,
     items.router,
+    exports.router,
     connectors.router,
 ]
 

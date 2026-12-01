@@ -9,6 +9,7 @@ from collections.abc import Sequence
 from typing import Protocol
 
 from app.connectors import ConnectorConfig, LLMConnector, ProviderInfo
+from app.exporters import Exporter
 from app.models import Batch, BatchStatus, Connector, Construct, Item, ItemStatus, Scale
 
 
@@ -112,3 +113,9 @@ class ConnectorProvider(Protocol):
     def get_connector(self, connector_id: int) -> Connector: ...
     def get_default_connector(self) -> Connector | None: ...
     def build_connector(self, connector: Connector) -> LLMConnector: ...
+
+
+class ExporterProvider(Protocol):
+    """Finds the exporter of a file format; implemented by ExporterRegistry."""
+
+    def get(self, format_name: str) -> Exporter | None: ...

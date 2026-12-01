@@ -15,6 +15,7 @@ from app.connectors import ConnectorRegistry
 from app.core.config import Settings
 from app.core.crypto import SecretCipher
 from app.core.database import Database
+from app.exporters import ExporterRegistry
 from app.generation import ItemCodeGenerator, PromptBuilder, ResponseValidator
 from app.repositories import (
     BatchRepository,
@@ -26,6 +27,7 @@ from app.repositories import (
 from app.services.batches import BatchService
 from app.services.connectors import ConnectorService
 from app.services.constructs import ConstructService
+from app.services.exports import ExportService
 from app.services.items import ItemService
 from app.services.scales import ScaleService
 
@@ -132,3 +134,11 @@ def get_item_service(
 
 
 ItemServiceDep = Annotated[ItemService, Depends(get_item_service)]
+
+
+def get_export_service(session: SessionDep, scale_service: ScaleServiceDep) -> ExportService:
+    """Build the export service on the request's session."""
+    return ExportService(ItemRepository(session), scale_service, ExporterRegistry())
+
+
+ExportServiceDep = Annotated[ExportService, Depends(get_export_service)]
