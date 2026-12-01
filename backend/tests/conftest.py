@@ -9,9 +9,11 @@ from fastapi.testclient import TestClient
 from pydantic import SecretStr
 from sqlalchemy.orm import Session
 
+from app.connectors import ConnectorRegistry
 from app.core.config import Settings
 from app.core.database import Database
 from app.main import create_app
+from tests.fakes import offline_client
 
 
 @pytest.fixture
@@ -36,8 +38,15 @@ def database(settings: Settings) -> Database:
 
 
 @pytest.fixture
-def app(settings: Settings, database: Database) -> FastAPI:
-    return create_app(settings=settings, database=database)
+def connector_registry() -> ConnectorRegistry:
+    # Real connector classes over an HTTP client that refuses every request; tests that
+    # need a provider answer override this fixture with a ProviderStub client.
+    return ConnectorRegistry(offline_client())
+
+
+@pytest.fixture
+def app(settings: Settings, database: Database, connector_registry: ConnectorRegistry) -> FastAPI:
+    return create_app(settings=settings, database=database, connector_registry=connector_registry)
 
 
 @pytest.fixture

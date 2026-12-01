@@ -3,14 +3,6 @@
 from enum import StrEnum
 
 
-class ProviderType(StrEnum):
-    """LLM provider a connector talks to."""
-
-    OPENAI_COMPATIBLE = "openai_compatible"
-    ANTHROPIC = "anthropic"
-    GEMINI = "gemini"
-
-
 class BatchStatus(StrEnum):
     """Lifecycle of a generation batch."""
 

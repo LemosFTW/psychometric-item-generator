@@ -10,10 +10,12 @@ from typing import Annotated
 from fastapi import Depends, Request
 from sqlalchemy.orm import Session
 
+from app.connectors import ConnectorRegistry
 from app.core.config import Settings
 from app.core.crypto import SecretCipher
 from app.core.database import Database
-from app.repositories import ConstructRepository, ScaleRepository
+from app.repositories import ConnectorRepository, ConstructRepository, ScaleRepository
+from app.services.connectors import ConnectorService
 from app.services.constructs import ConstructService
 from app.services.scales import ScaleService
 
@@ -41,8 +43,15 @@ def get_cipher(request: Request) -> SecretCipher:
     return cipher
 
 
+def get_connector_registry(request: Request) -> ConnectorRegistry:
+    """Return the registry that builds the LLM connectors."""
+    registry: ConnectorRegistry = request.app.state.connector_registry
+    return registry
+
+
 SessionDep = Annotated[Session, Depends(get_session)]
 CipherDep = Annotated[SecretCipher, Depends(get_cipher)]
+ConnectorRegistryDep = Annotated[ConnectorRegistry, Depends(get_connector_registry)]
 
 
 def get_scale_service(session: SessionDep) -> ScaleService:
@@ -59,3 +68,13 @@ def get_construct_service(session: SessionDep, scale_service: ScaleServiceDep) -
 
 
 ConstructServiceDep = Annotated[ConstructService, Depends(get_construct_service)]
+
+
+def get_connector_service(
+    session: SessionDep, cipher: CipherDep, registry: ConnectorRegistryDep
+) -> ConnectorService:
+    """Build the connector service on the request's session."""
+    return ConnectorService(ConnectorRepository(session), cipher, registry)
+
+
+ConnectorServiceDep = Annotated[ConnectorService, Depends(get_connector_service)]

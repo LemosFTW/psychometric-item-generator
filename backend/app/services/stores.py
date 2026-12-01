@@ -1,13 +1,15 @@
-"""Abstractions the services depend on, instead of the concrete repositories.
+"""Abstractions the services depend on, instead of concrete classes.
 
-They are structural (`Protocol`): the repositories in `app.repositories` satisfy them
-without inheriting from them, and tests can pass any object with the same methods.
+They are structural (`Protocol`): the repositories, the cipher and the connector registry
+satisfy them without inheriting from them, and tests can pass any object with the same
+methods.
 """
 
 from collections.abc import Sequence
 from typing import Protocol
 
-from app.models import Construct, Scale
+from app.connectors import ConnectorConfig, LLMConnector, ProviderInfo
+from app.models import Connector, Construct, Scale
 
 
 class ScaleStore(Protocol):
@@ -35,3 +37,31 @@ class ScaleFinder(Protocol):
     """Finds a scale or raises NotFoundError; used by services that work inside a scale."""
 
     def get_scale(self, scale_id: int) -> Scale: ...
+
+
+class ConnectorStore(Protocol):
+    """Storage of connectors; at most one of them is the default."""
+
+    def get(self, entity_id: int) -> Connector | None: ...
+    def list_all(self) -> Sequence[Connector]: ...
+    def get_by_name(self, name: str) -> Connector | None: ...
+    def get_default(self) -> Connector | None: ...
+    def set_default(self, connector: Connector) -> None: ...
+    def add(self, entity: Connector) -> Connector: ...
+    def delete(self, entity: Connector) -> None: ...
+    def commit(self) -> None: ...
+
+
+class Cipher(Protocol):
+    """Encrypts the API keys before they are stored (RNF02)."""
+
+    def encrypt(self, plaintext: str) -> str: ...
+    def decrypt(self, ciphertext: str) -> str: ...
+
+
+class ConnectorFactory(Protocol):
+    """Knows the provider types and builds a connector for one of them."""
+
+    def providers(self) -> Sequence[ProviderInfo]: ...
+    def provider(self, provider_type: str) -> ProviderInfo | None: ...
+    def create(self, provider_type: str, config: ConnectorConfig) -> LLMConnector: ...

@@ -4,7 +4,7 @@ from typing import Any
 
 from sqlalchemy.orm import Session
 
-from app.models import Batch, BatchStatus, Connector, Construct, Item, ProviderType, Scale
+from app.models import Batch, BatchStatus, Connector, Construct, Item, Scale
 
 
 def make_scale(session: Session, **overrides: Any) -> Scale:
@@ -30,7 +30,7 @@ def make_construct(session: Session, scale: Scale, **overrides: Any) -> Construc
 def make_connector(session: Session, **overrides: Any) -> Connector:
     values: dict[str, Any] = {
         "name": "Modelo local",
-        "provider_type": ProviderType.OPENAI_COMPATIBLE,
+        "provider_type": "openai_compatible",
         "base_url": "http://localhost:11434/v1",
         "model": "llama3",
     }
