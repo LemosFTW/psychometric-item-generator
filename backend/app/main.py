@@ -18,7 +18,7 @@ def create_app(settings: Settings | None = None, database: Database | None = Non
     """Build the FastAPI application; tests pass their own settings and database."""
     settings = settings or load_settings()
 
-    app = FastAPI(title="Gerador de Itens para Construção de Escalas Psicométricas")
+    app = FastAPI(title="Psychometric Item Generator")
     app.state.settings = settings
     app.state.database = database or Database(settings.database_url)
     app.state.cipher = SecretCipher(settings.secret_key.get_secret_value())

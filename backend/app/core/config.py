@@ -38,8 +38,8 @@ class Settings(BaseSettings):
             Fernet(value.get_secret_value().encode())
         except ValueError as error:
             raise ValueError(
-                "SECRET_KEY inválida: deve ser uma chave Fernet (32 bytes em base64). "
-                "Gere uma com o comando indicado no README."
+                "SECRET_KEY must be a Fernet key (32 url-safe base64-encoded bytes). "
+                "Generate one with the command shown in the README."
             ) from error
         return value
 
@@ -53,11 +53,11 @@ def load_settings(env_file: Path | None = DEFAULT_ENV_FILE) -> Settings:
         return Settings(_env_file=env_file)
     except ValidationError as error:
         problems = "; ".join(_describe(detail) for detail in error.errors())
-        raise ConfigurationError(f"Configuração inválida: {problems}") from error
+        raise ConfigurationError(f"Invalid configuration: {problems}") from error
 
 
 def _describe(detail: ErrorDetails) -> str:
     field = ".".join(str(part) for part in detail["loc"]).upper()
     if detail["type"] == "missing":
-        return f"{field} ausente (defina no arquivo .env)"
+        return f"{field} is missing (set it in the .env file)"
     return f"{field}: {detail['msg']}"

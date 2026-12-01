@@ -24,5 +24,5 @@ def test_given_secret_key_changed_when_decrypting_then_asks_to_reenter_api_key()
     after_key_change = SecretCipher(Fernet.generate_key().decode())
 
     # When / Then
-    with pytest.raises(SecretDecryptionError, match="cadastre a chave de API novamente"):
+    with pytest.raises(SecretDecryptionError, match="enter the API key again"):
         after_key_change.decrypt(ciphertext)

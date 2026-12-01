@@ -3,22 +3,21 @@
 from collections.abc import Sequence
 
 from app.models import Construct
-from app.repositories import ConstructRepository
 from app.schemas.constructs import ConstructInput
 from app.services.errors import ConflictError, NotFoundError, RuleViolationError
-from app.services.scales import ScaleService
+from app.services.stores import ConstructStore, ScaleFinder
 
 
 class ConstructService:
     """Manages the constructs of a scale; a construct is always reached through its scale."""
 
-    def __init__(self, constructs: ConstructRepository, scale_service: ScaleService) -> None:
+    def __init__(self, constructs: ConstructStore, scales: ScaleFinder) -> None:
         self.constructs = constructs
-        self.scale_service = scale_service
+        self.scales = scales
 
     def list_constructs(self, scale_id: int) -> Sequence[Construct]:
         """Return the constructs of an existing scale."""
-        self.scale_service.get_scale(scale_id)
+        self.scales.get_scale(scale_id)
         return self.constructs.list_by_scale(scale_id)
 
     def get_construct(self, scale_id: int, construct_id: int) -> Construct:
@@ -30,7 +29,7 @@ class ConstructService:
 
     def create_construct(self, scale_id: int, data: ConstructInput) -> Construct:
         """Add a construct to the scale; the acronym must be free within the scale."""
-        scale = self.scale_service.get_scale(scale_id)
+        scale = self.scales.get_scale(scale_id)
         self._ensure_acronym_is_free(scale_id, data.acronym)
         construct = self.constructs.add(Construct(scale=scale, **data.model_dump()))
         self.constructs.commit()

@@ -3,15 +3,15 @@
 from collections.abc import Sequence
 
 from app.models import Scale
-from app.repositories import ScaleRepository
 from app.schemas.scales import ScaleInput
 from app.services.errors import NotFoundError
+from app.services.stores import ScaleStore
 
 
 class ScaleService:
     """Creates, edits, lists and deletes scales."""
 
-    def __init__(self, scales: ScaleRepository) -> None:
+    def __init__(self, scales: ScaleStore) -> None:
         self.scales = scales
 
     def list_scales(self) -> Sequence[Scale]:

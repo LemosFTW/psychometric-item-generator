@@ -17,7 +17,7 @@ def test_given_no_secret_key_when_loading_settings_then_error_names_the_missing_
     # Given: an environment without SECRET_KEY (see fixture)
 
     # When / Then
-    with pytest.raises(ConfigurationError, match="SECRET_KEY ausente"):
+    with pytest.raises(ConfigurationError, match="SECRET_KEY is missing"):
         load_settings(env_file=None)
 
 
@@ -28,7 +28,7 @@ def test_given_malformed_secret_key_when_loading_settings_then_error_explains_th
     monkeypatch.setenv("SECRET_KEY", "not-a-fernet-key")
 
     # When / Then
-    with pytest.raises(ConfigurationError, match="chave Fernet"):
+    with pytest.raises(ConfigurationError, match="Fernet key"):
         load_settings(env_file=None)
 
 

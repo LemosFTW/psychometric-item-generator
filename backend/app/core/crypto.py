@@ -24,6 +24,6 @@ class SecretCipher:
             return self._fernet.decrypt(ciphertext.encode()).decode()
         except InvalidToken as error:
             raise SecretDecryptionError(
-                "Não foi possível ler a chave salva. A SECRET_KEY pode ter sido trocada "
-                "depois que a chave foi cadastrada; cadastre a chave de API novamente."
+                "The stored key cannot be read. SECRET_KEY may have changed after the key "
+                "was saved; enter the API key again."
             ) from error
