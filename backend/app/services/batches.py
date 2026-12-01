@@ -1,5 +1,6 @@
 """Use cases of generation batches (F3, RF04-RF06, RF08, RNF04, RNF06)."""
 
+from collections.abc import Sequence
 from contextlib import AbstractContextManager, nullcontext
 from typing import Any
 
@@ -94,6 +95,39 @@ class BatchService:
             raise NotFoundError("batch_not_found", "Batch not found in this construct.")
         return batch
 
+    def list_batches(self, scale_id: int, construct_id: int) -> Sequence[Batch]:
+        """Return the generation history of a construct, newest first (RF09)."""
+        self.constructs.get_construct(scale_id, construct_id)
+        return self.batches.list_by_construct(construct_id)
+
+    def compare_batches(
+        self, scale_id: int, construct_id: int, first_id: int, second_id: int
+    ) -> tuple[Batch, Batch]:
+        """Return two batches to be shown side by side (F5).
+
+        Steps:
+            1. Load the construct within its scale.
+            2. Refuse comparing a batch with itself.
+            3. Load each batch:
+                3.1. it must exist in the scale (otherwise not found);
+                3.2. it must belong to this construct, since batches of different
+                     constructs answer different definitions;
+                3.3. it must be completed, since a failed or running batch has no items.
+            4. Return them in the order asked.
+        """
+        # 1.
+        self.constructs.get_construct(scale_id, construct_id)
+        # 2.
+        if first_id == second_id:
+            raise RuleViolationError(
+                "batch_compare_same_batch", "Choose two different batches to compare."
+            )
+        # 3.
+        first = self._batch_to_compare(scale_id, construct_id, first_id)
+        second = self._batch_to_compare(scale_id, construct_id, second_id)
+        # 4.
+        return first, second
+
     def run_batch(self, batch_id: int) -> None:
         """Call the model and finish the batch as completed or failed (RF06).
 
@@ -148,6 +182,26 @@ class BatchService:
             )
         self.batches.commit()
         return len(interrupted)
+
+    def _batch_to_compare(self, scale_id: int, construct_id: int, batch_id: int) -> Batch:
+        batch = self.batches.get(batch_id)
+        # 3.1.
+        if batch is None or batch.construct.scale_id != scale_id:
+            raise NotFoundError("batch_not_found", f"Batch {batch_id} not found in this scale.")
+        # 3.2.
+        if batch.construct_id != construct_id:
+            raise RuleViolationError(
+                "batch_compare_other_construct",
+                f"Batch {batch_id} belongs to another construct; only batches of the same "
+                "construct can be compared.",
+            )
+        # 3.3.
+        if batch.status is not BatchStatus.COMPLETED:
+            raise RuleViolationError(
+                "batch_compare_not_completed",
+                f"Batch {batch_id} is {batch.status.value} and has no items to compare.",
+            )
+        return batch
 
     def _choose_connector(self, connector_id: int | None) -> Connector:
         # 2.1.

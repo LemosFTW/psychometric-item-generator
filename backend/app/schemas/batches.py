@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.models import BatchStatus
 from app.response_formats import ResponseFormatInput
 from app.schemas.common import OptionalText
+from app.schemas.items import ItemRead
 
 
 class BatchInput(BaseModel):
@@ -24,8 +25,8 @@ class BatchInput(BaseModel):
     extra_instructions: Annotated[OptionalText, Field(max_length=2000)] = None
 
 
-class BatchRead(BaseModel):
-    """A batch with its full record: parameters, prompt, raw answer and outcome."""
+class BatchSummary(BaseModel):
+    """A batch in the history list: parameters and outcome, without the long texts."""
 
     model_config = ConfigDict(from_attributes=True)
 
@@ -39,8 +40,6 @@ class BatchRead(BaseModel):
     reversed_ratio: float
     response_format: dict[str, Any] | None
     extra_instructions: str | None
-    prompt: str
-    raw_response: str | None
     status: BatchStatus
     error_code: str | None
     error_message: str | None
@@ -48,3 +47,23 @@ class BatchRead(BaseModel):
     item_count: int
     created_at: datetime
     finished_at: datetime | None
+
+
+class BatchRead(BatchSummary):
+    """A batch with its full record, including the prompt sent and the raw answer (RF09)."""
+
+    prompt: str
+    raw_response: str | None
+
+
+class BatchWithItems(BatchRead):
+    """A batch and the items it generated, as shown side by side in a comparison."""
+
+    items: list[ItemRead]
+
+
+class BatchComparison(BaseModel):
+    """Two completed batches of the same construct (F5)."""
+
+    first: BatchWithItems
+    second: BatchWithItems
