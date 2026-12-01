@@ -13,6 +13,9 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings
 from app.core.crypto import SecretCipher
 from app.core.database import Database
+from app.repositories import ConstructRepository, ScaleRepository
+from app.services.constructs import ConstructService
+from app.services.scales import ScaleService
 
 
 def get_settings(request: Request) -> Settings:
@@ -40,3 +43,19 @@ def get_cipher(request: Request) -> SecretCipher:
 
 SessionDep = Annotated[Session, Depends(get_session)]
 CipherDep = Annotated[SecretCipher, Depends(get_cipher)]
+
+
+def get_scale_service(session: SessionDep) -> ScaleService:
+    """Build the scale service on the request's session."""
+    return ScaleService(ScaleRepository(session))
+
+
+ScaleServiceDep = Annotated[ScaleService, Depends(get_scale_service)]
+
+
+def get_construct_service(session: SessionDep, scale_service: ScaleServiceDep) -> ConstructService:
+    """Build the construct service on the request's session."""
+    return ConstructService(ConstructRepository(session), scale_service)
+
+
+ConstructServiceDep = Annotated[ConstructService, Depends(get_construct_service)]
