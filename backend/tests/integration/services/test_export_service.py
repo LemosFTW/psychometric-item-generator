@@ -35,7 +35,7 @@ def test_given_mixed_items_when_exporting_approved_then_only_approved_without_st
     session: Session, service: ExportService, construct: Construct
 ) -> None:
     # Given
-    batch = make_batch(session, construct, response_format={"type": "likert", "points": 7})
+    batch = make_batch(session, construct)
     make_item(session, batch, text="Sinto-me capaz.", status=ItemStatus.APPROVED, is_reversed=True)
     make_item(session, batch, status=ItemStatus.PENDING)
     make_item(session, batch, status=ItemStatus.DISCARDED)
@@ -50,7 +50,6 @@ def test_given_mixed_items_when_exporting_approved_then_only_approved_without_st
             "construct": "Autoeficácia",
             "text": "Sinto-me capaz.",
             "reversed": "yes",
-            "response_format": "Likert agreement (7 points)",
             "source_batch": str(batch.id),
         }
     ]
@@ -70,7 +69,6 @@ def test_given_mixed_items_when_exporting_all_then_every_item_comes_with_its_sta
     # Then
     rows = csv_rows(exported.content)
     assert [row["status"] for row in rows] == ["approved", "pending", "discarded"]
-    assert rows[0]["response_format"] == "None (neutral statements)"
 
 
 def test_given_edited_and_moved_item_when_exporting_then_current_text_and_construct_are_used(
@@ -128,7 +126,7 @@ def test_given_no_approved_items_when_exporting_approved_then_file_has_only_head
 
     # Then
     assert exported.content.decode("utf-8-sig").strip() == (
-        "code,construct,text,reversed,response_format,source_batch"
+        "code,construct,text,reversed,source_batch"
     )
 
 

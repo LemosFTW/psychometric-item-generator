@@ -16,7 +16,6 @@ from app.generation import (
 )
 from app.models import Batch, BatchStatus, Connector, Construct, Item
 from app.models.base import utc_now
-from app.response_formats import NeutralFormat
 from app.schemas.batches import BatchInput
 from app.services.errors import NotFoundError, RuleViolationError
 from app.services.stores import BatchStore, ConnectorProvider, ConstructProvider, ItemStore
@@ -78,7 +77,6 @@ class BatchService:
             temperature=connector.temperature,
             requested_count=data.requested_count,
             reversed_ratio=data.reversed_ratio,
-            response_format=data.response_format.model_dump() if data.response_format else None,
             extra_instructions=data.extra_instructions,
             prompt=prompt,
             status=BatchStatus.RUNNING,
@@ -271,7 +269,6 @@ def _spec(construct: Construct, data: BatchInput) -> GenerationSpec:
         language=construct.scale.item_language,
         count=data.requested_count,
         reversed_count=reversed_count(data.requested_count, data.reversed_ratio),
-        response_format=data.response_format or NeutralFormat(),
         reference_examples=tuple(construct.reference_examples),
         item_referent=construct.item_referent,
         extra_instructions=data.extra_instructions,

@@ -4,9 +4,8 @@ from collections.abc import Sequence
 
 from app.exporters.base import Cell, ExportTable
 from app.models import Item
-from app.response_formats import resolve_response_format
 
-COLUMNS = ("code", "construct", "text", "reversed", "response_format", "source_batch")
+COLUMNS = ("code", "construct", "text", "reversed", "source_batch")
 STATUS_COLUMN = "status"
 
 
@@ -22,9 +21,8 @@ def build_item_table(items: Sequence[Item], include_status: bool) -> ExportTable
             2.2. the construct it belongs to now (it may have been moved);
             2.3. the current text (edits included);
             2.4. "yes"/"no" for reversed;
-            2.5. the response format of its origin batch, as a readable label;
-            2.6. the id of the origin batch;
-            2.7. the status, when asked.
+            2.5. the id of the origin batch;
+            2.6. the status, when asked.
     """
     # 1.
     header = COLUMNS + ((STATUS_COLUMN,) if include_status else ())
@@ -39,8 +37,7 @@ def _row(item: Item, include_status: bool) -> tuple[Cell, ...]:
         item.construct.name,  # 2.2.
         item.text,  # 2.3.
         "yes" if item.is_reversed else "no",  # 2.4.
-        resolve_response_format(item.batch.response_format).label(),  # 2.5.
-        item.batch_id,  # 2.6.
+        item.batch_id,  # 2.5.
     )
-    # 2.7.
+    # 2.6.
     return (*row, item.status.value) if include_status else row

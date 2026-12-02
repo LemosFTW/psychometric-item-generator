@@ -11,7 +11,7 @@ Definition: $definition
 $examples_section$referent_section
 Task: write $count new items that measure this construct. $reversed_instruction
 
-$format_instruction
+Write each item as a neutral declarative statement that does not assume any particular response format.
 
 Write every item in this language: $language.
 Each item must express a single idea, be clear and short, and stay within the definition above.
@@ -47,34 +47,4 @@ extra_instructions = '''
 
 Additional instructions from the researcher:
 $instructions
-'''
-
-# One text per response format (app/response_formats/), named by its prompt_template.
-format_likert = '''
-Response format: respondents rate how much they agree with each item on a $points-point Likert scale, from "strongly disagree" to "strongly agree". Write each item as a statement that can be agreed or disagreed with.
-'''
-
-format_frequency = '''
-Response format: respondents say how often each item applies to them on a $points-point scale, from "never" to "always". Write each item as a behavior, thought or feeling that can happen more or less often, without frequency words such as "always" or "often".
-'''
-
-format_intensity = '''
-Response format: respondents say how strongly each item applies to them on a $points-point scale, from "not at all" to "extremely". Write each item so that it can be answered with a degree of intensity, without intensity words such as "very" or "extremely".
-'''
-
-format_semantic_differential = '''
-Response format: semantic differential with $points points. Each item is a pair of opposite adjectives or short phrases, written as "left pole - right pole". In a regular item the right pole indicates a higher level of the construct; in a reverse-keyed item the left pole does.
-'''
-
-format_dichotomous = '''
-Response format: respondents answer each item with $answers. Write each item so that either answer is clearly possible.
-'''
-
-format_other = '''
-Response format, as described by the researcher: $description
-Write the items so that they fit this format.
-'''
-
-format_none = '''
-Response format: not defined yet. Write each item as a neutral declarative statement that does not assume any particular response format.
 '''

@@ -404,8 +404,8 @@ export interface components {
      * BatchInput
      * @description What the user asks for when generating a batch.
      *
-     *     Without `connector_id` the default connector is used; without `response_format` the
-     *     items are written as neutral statements.
+     *     Without `connector_id` the default connector is used. Items are written as neutral
+     *     statements, for any response format the researcher chooses later.
      */
     BatchInput: {
       /** Requested Count */
@@ -417,18 +417,6 @@ export interface components {
       reversed_ratio: number;
       /** Connector Id */
       connector_id?: number | null;
-      /** Response Format */
-      response_format?:
-        | (
-            | components["schemas"]["LikertFormat"]
-            | components["schemas"]["FrequencyFormat"]
-            | components["schemas"]["IntensityFormat"]
-            | components["schemas"]["SemanticDifferentialFormat"]
-            | components["schemas"]["DichotomousFormat"]
-            | components["schemas"]["OtherFormat"]
-            | components["schemas"]["NeutralFormat"]
-          )
-        | null;
       /** Extra Instructions */
       extra_instructions?: string | null;
     };
@@ -453,10 +441,6 @@ export interface components {
       requested_count: number;
       /** Reversed Ratio */
       reversed_ratio: number;
-      /** Response Format */
-      response_format: {
-        [key: string]: unknown;
-      } | null;
       /** Extra Instructions */
       extra_instructions: string | null;
       status: components["schemas"]["BatchStatus"];
@@ -507,10 +491,6 @@ export interface components {
       requested_count: number;
       /** Reversed Ratio */
       reversed_ratio: number;
-      /** Response Format */
-      response_format: {
-        [key: string]: unknown;
-      } | null;
       /** Extra Instructions */
       extra_instructions: string | null;
       status: components["schemas"]["BatchStatus"];
@@ -551,10 +531,6 @@ export interface components {
       requested_count: number;
       /** Reversed Ratio */
       reversed_ratio: number;
-      /** Response Format */
-      response_format: {
-        [key: string]: unknown;
-      } | null;
       /** Extra Instructions */
       extra_instructions: string | null;
       status: components["schemas"]["BatchStatus"];
@@ -692,44 +668,11 @@ export interface components {
       accepts_batches: boolean;
     };
     /**
-     * DichotomousFormat
-     * @description Two answers: yes/no or true/false.
-     */
-    DichotomousFormat: {
-      /**
-       * @description discriminator enum property added by openapi-typescript
-       * @enum {string}
-       */
-      type: "dichotomous";
-      /**
-       * Options
-       * @default yes_no
-       * @enum {string}
-       */
-      options: "yes_no" | "true_false";
-    };
-    /**
      * ExportScope
      * @description Which items go into the file (Tarefa 8, step 2).
      * @enum {string}
      */
     ExportScope: "approved" | "all";
-    /**
-     * FrequencyFormat
-     * @description How often something happens, from "never" to "always".
-     */
-    FrequencyFormat: {
-      /**
-       * @description discriminator enum property added by openapi-typescript
-       * @enum {string}
-       */
-      type: "frequency";
-      /**
-       * Points
-       * @default 5
-       */
-      points: number;
-    };
     /** HTTPValidationError */
     HTTPValidationError: {
       /** Detail */
@@ -744,22 +687,6 @@ export interface components {
       status: string;
       /** Database */
       database: string;
-    };
-    /**
-     * IntensityFormat
-     * @description How strongly something applies, from "not at all" to "extremely".
-     */
-    IntensityFormat: {
-      /**
-       * @description discriminator enum property added by openapi-typescript
-       * @enum {string}
-       */
-      type: "intensity";
-      /**
-       * Points
-       * @default 5
-       */
-      points: number;
     };
     /**
      * ItemRead
@@ -787,10 +714,6 @@ export interface components {
       duplicate_of_id: number | null;
       /** Duplicate Of Code */
       duplicate_of_code: string | null;
-      /** Response Format */
-      response_format: {
-        [key: string]: unknown;
-      } | null;
       /**
        * Updated At
        * Format: date-time
@@ -822,46 +745,6 @@ export interface components {
       duplicate_of_id?: number | null;
       /** Construct Id */
       construct_id?: number | null;
-    };
-    /**
-     * LikertFormat
-     * @description Agreement with a statement, from "strongly disagree" to "strongly agree".
-     */
-    LikertFormat: {
-      /**
-       * @description discriminator enum property added by openapi-typescript
-       * @enum {string}
-       */
-      type: "likert";
-      /**
-       * Points
-       * @default 5
-       */
-      points: number;
-    };
-    /**
-     * NeutralFormat
-     * @description No format chosen: items are written as neutral statements.
-     */
-    NeutralFormat: {
-      /**
-       * @description discriminator enum property added by openapi-typescript
-       * @enum {string}
-       */
-      type: "none";
-    };
-    /**
-     * OtherFormat
-     * @description A format the researcher describes in their own words.
-     */
-    OtherFormat: {
-      /**
-       * @description discriminator enum property added by openapi-typescript
-       * @enum {string}
-       */
-      type: "other";
-      /** Description */
-      description: string;
     };
     /**
      * ProviderRead
@@ -913,22 +796,6 @@ export interface components {
        * Format: date-time
        */
       created_at: string;
-    };
-    /**
-     * SemanticDifferentialFormat
-     * @description A scale between two opposite adjectives; each item is the pair of poles.
-     */
-    SemanticDifferentialFormat: {
-      /**
-       * @description discriminator enum property added by openapi-typescript
-       * @enum {string}
-       */
-      type: "semantic_differential";
-      /**
-       * Points
-       * @default 7
-       */
-      points: number;
     };
     /** ValidationError */
     ValidationError: {

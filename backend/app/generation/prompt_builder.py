@@ -6,8 +6,6 @@ from functools import cache
 from pathlib import Path
 from string import Template
 
-from app.response_formats import ResponseFormat
-
 PROMPTS_DIR = Path(__file__).resolve().parent.parent / "prompts"
 PROMPT_VERSION = "v1"
 
@@ -21,7 +19,6 @@ class GenerationSpec:
     language: str
     count: int
     reversed_count: int
-    response_format: ResponseFormat
     reference_examples: tuple[str, ...] = ()
     item_referent: str | None = None
     extra_instructions: str | None = None
@@ -75,8 +72,7 @@ class PromptBuilder:
                 1.2. item referent;
                 1.3. additional instructions.
             2. Render the reverse-keyed instruction: "none" or "exactly N".
-            3. Render the response format's own text with its parameters.
-            4. Fill the main text with the construct, count, language and the parts above.
+            3. Fill the main text with the construct, count, language and the parts above.
         """
         # 1.1.
         examples = self._examples_section(spec.reference_examples)
@@ -87,8 +83,6 @@ class PromptBuilder:
         # 2.
         reversed_instruction = self._reversed_instruction(spec.reversed_count)
         # 3.
-        format_instruction = self._format_instruction(spec.response_format)
-        # 4.
         prompt = self.templates.render(
             "generate_items",
             construct_name=spec.construct_name,
@@ -97,7 +91,6 @@ class PromptBuilder:
             referent_section=referent,
             count=str(spec.count),
             reversed_instruction=reversed_instruction,
-            format_instruction=format_instruction,
             language=spec.language,
             extra_section=extra,
         )
@@ -119,7 +112,3 @@ class PromptBuilder:
         if count == 0:
             return self.templates.render("reversed_none").strip()
         return self.templates.render("reversed_some", reversed_count=str(count)).strip()
-
-    def _format_instruction(self, response_format: ResponseFormat) -> str:
-        values = response_format.prompt_values()
-        return self.templates.render(response_format.prompt_template, **values).strip()

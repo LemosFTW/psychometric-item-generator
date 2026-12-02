@@ -185,7 +185,6 @@ describe("ItemsTab", () => {
         batch_id: 2,
         is_reversed: true,
         status: "approved",
-        response_format: { type: "likert", points: 5 },
       }),
     ]);
     const { user } = renderApp("/escalas/1/itens");
@@ -201,10 +200,8 @@ describe("ItemsTab", () => {
       within(nth(rows, 0))
         .getAllByRole("columnheader")
         .map((cell) => cell.textContent),
-    ).toEqual(["Código", "Construto", "Texto", "Invertido", "Formato", "Lote", "Situação"]);
-    expect(nth(rows, 2)).toHaveTextContent(
-      /EN01.*EN.*Sim.*Likert de concordância, 5 pontos.*2.*Aprovado/,
-    );
+    ).toEqual(["Código", "Construto", "Texto", "Invertido", "Lote", "Situação"]);
+    expect(nth(rows, 2)).toHaveTextContent(/EN01.*EN.*Sim.*2.*Aprovado/);
     expect(screen.getByRole("button", { name: "Tabela" })).toHaveAttribute("aria-pressed", "true");
   });
 

@@ -1,5 +1,4 @@
 import type { BatchSummary } from "../../api/types";
-import { responseFormatLabel } from "../../i18n/labels";
 import { formatDateTime, formatPercent } from "../../lib/format";
 
 /** How a batch was produced: connector, model and parameters (RF09, RNF04). */
@@ -17,8 +16,6 @@ export function BatchParameters({ batch }: { batch: BatchSummary }) {
       <dd>
         {batch.requested_count} itens, {formatPercent(batch.reversed_ratio)} invertidos
       </dd>
-      <dt>Formato de resposta</dt>
-      <dd>{responseFormatLabel(batch.response_format)}</dd>
       {batch.extra_instructions && (
         <>
           <dt>Instruções adicionais</dt>

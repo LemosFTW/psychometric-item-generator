@@ -72,15 +72,12 @@ describe("GeneratePage", () => {
     expect(sent).toHaveLength(1);
   });
 
-  test("given a local model and a Likert format, when generating, then no warning and the format is sent", async () => {
+  test("given a local model and reversed items, when generating, then no warning and the request is sent", async () => {
     // Given
     const sent: unknown[] = [];
     serveGeneration([LOCAL], sent);
     const { user } = renderApp("/escalas/1/construtos/1/gerar");
-    await user.selectOptions(await screen.findByLabelText("Formato de resposta"), "likert");
-    await user.clear(screen.getByLabelText("Número de pontos"));
-    await user.type(screen.getByLabelText("Número de pontos"), "7");
-    await user.clear(screen.getByLabelText("Itens invertidos (%)"));
+    await user.clear(await screen.findByLabelText("Itens invertidos (%)"));
     await user.type(screen.getByLabelText("Itens invertidos (%)"), "20");
 
     // When
@@ -93,7 +90,6 @@ describe("GeneratePage", () => {
         requested_count: 10,
         reversed_ratio: 0.2,
         connector_id: 1,
-        response_format: { type: "likert", points: 7 },
       },
     ]);
   });

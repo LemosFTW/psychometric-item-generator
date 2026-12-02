@@ -52,7 +52,7 @@ export function GettingStarted({ hasConnector, hasScale }: GettingStartedProps) 
       </ol>
       <p>
         Primeira vez aqui? O <Link to="/guia">Guia</Link> explica o passo a passo e os conceitos
-        (construto, item invertido, formato de resposta…).
+        (construto, definição, item invertido…).
       </p>
     </section>
   );

@@ -1,9 +1,9 @@
 """Batch: one generation request, kept with everything needed to reproduce it."""
 
 from datetime import datetime
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
-from sqlalchemy import JSON, ForeignKey, String, Text
+from sqlalchemy import ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
@@ -36,7 +36,6 @@ class Batch(Base):
     temperature: Mapped[float | None]
     requested_count: Mapped[int]
     reversed_ratio: Mapped[float] = mapped_column(default=0.0)
-    response_format: Mapped[dict[str, Any] | None] = mapped_column(JSON)
     extra_instructions: Mapped[str | None] = mapped_column(Text)
     prompt: Mapped[str] = mapped_column(Text)
     raw_response: Mapped[str | None] = mapped_column(Text)

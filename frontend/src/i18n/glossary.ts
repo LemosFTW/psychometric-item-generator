@@ -58,7 +58,7 @@ export const GLOSSARY = {
   formato: {
     term: "Formato de resposta",
     definition:
-      "Como o respondente vai responder aos itens. O modelo escreve os itens de modo que combinem com o formato escolhido; sem formato, ele escreve afirmações neutras.",
+      "Como o respondente vai responder aos itens. O programa escreve os itens como afirmações neutras, que servem para qualquer formato; você escolhe o formato ao montar o questionário.",
     example:
       "Likert de concordância (de “Discordo totalmente” a “Concordo totalmente”), frequência (de “Nunca” a “Sempre”).",
   },

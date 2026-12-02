@@ -10,10 +10,10 @@ from app.exporters.csv_exporter import CsvExporter
 from app.exporters.xlsx_exporter import XlsxExporter
 
 TABLE = ExportTable(
-    header=("code", "construct", "text", "reversed", "response_format", "source_batch"),
+    header=("code", "construct", "text", "reversed", "source_batch"),
     rows=[
-        ("AE01", "Autoeficácia", "Sinto-me capaz, mesmo sob pressão.", "no", "None", 3),
-        ("AE02", "Autoeficácia", '=HYPERLINK("http://x")', "yes", "None", 3),
+        ("AE01", "Autoeficácia", "Sinto-me capaz, mesmo sob pressão.", "no", 3),
+        ("AE02", "Autoeficácia", '=HYPERLINK("http://x")', "yes", 3),
     ],
 )
 
@@ -38,7 +38,6 @@ def test_given_table_when_writing_csv_then_utf8_with_bom_and_commas_inside_text_
         "Autoeficácia",
         "Sinto-me capaz, mesmo sob pressão.",
         "no",
-        "None",
         "3",
     ]
 

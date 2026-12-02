@@ -29,7 +29,7 @@ const STEPS: Step[] = [
   },
   {
     title: "Gere lotes de itens",
-    text: "Na página do construto, use Gerar itens: escolha quantos itens quer, quantos invertidos e o formato de resposta. Lotes de 10 a 20 itens costumam funcionar melhor.",
+    text: "Na página do construto, use Gerar itens: escolha quantos itens quer e quantos invertidos. Lotes de 10 a 20 itens costumam funcionar melhor.",
   },
   {
     title: "Revise os itens",

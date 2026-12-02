@@ -3,7 +3,6 @@ import { Link, useNavigate } from "react-router-dom";
 
 import { EmptyNotice, ErrorNotice, LoadingNotice } from "../../components/QueryNotice";
 import { useBatches } from "../../hooks/useBatches";
-import { responseFormatLabel } from "../../i18n/labels";
 import { formatDateTime } from "../../lib/format";
 import { useNumberParam } from "../../lib/useNumberParam";
 import { BatchOutcome } from "./BatchOutcome";
@@ -95,8 +94,8 @@ export function BatchesTab() {
               </label>
             </div>
             <p className="record-meta">
-              {formatDateTime(batch.created_at)}, modelo {batch.model_used},{" "}
-              {responseFormatLabel(batch.response_format)}
+              {formatDateTime(batch.created_at)}, modelo {batch.model_used}, {batch.requested_count}{" "}
+              itens pedidos
             </p>
             <BatchOutcome batch={batch} />
           </li>

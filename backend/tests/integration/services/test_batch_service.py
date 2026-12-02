@@ -16,7 +16,6 @@ from app.repositories import (
     ItemRepository,
     ScaleRepository,
 )
-from app.response_formats.formats import LikertFormat
 from app.schemas.batches import BatchInput
 from app.services.batches import BatchService
 from app.services.connectors import ConnectorService
@@ -154,7 +153,6 @@ def test_given_batch_request_when_starting_then_record_keeps_prompt_model_and_pa
     data = BatchInput(
         requested_count=8,
         reversed_ratio=0.25,
-        response_format=LikertFormat(points=7),
         extra_instructions="Itens curtos.",
     )
 
@@ -167,10 +165,9 @@ def test_given_batch_request_when_starting_then_record_keeps_prompt_model_and_pa
         "llama3",
         0.6,
     )
-    assert batch.response_format == {"type": "likert", "points": 7}
     assert (batch.requested_count, batch.reversed_ratio) == (8, 0.25)
     assert batch.extra_instructions == "Itens curtos."
-    assert "7-point Likert scale" in batch.prompt
+    assert "neutral declarative statement" in batch.prompt
     assert "Exactly 2 of them must be reverse-keyed" in batch.prompt
     assert llm.prompts == [batch.prompt]
 

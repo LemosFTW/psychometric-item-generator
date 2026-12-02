@@ -160,7 +160,6 @@ backend/                  servidor (Python 3.12, FastAPI, SQLAlchemy, Alembic)
   app/services/           regras do programa
   app/repositories/       acesso ao banco de dados
   app/connectors/         conectores de LLM (um por provedor)
-  app/response_formats/   formatos de resposta (Likert, frequência, ...)
   app/generation/         montagem do prompt, validação da resposta e códigos dos itens
   app/prompts/            textos dos prompts, versionados
   app/exporters/          exportação em XLSX e CSV

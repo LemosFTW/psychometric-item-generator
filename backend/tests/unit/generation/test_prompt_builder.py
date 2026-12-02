@@ -1,12 +1,9 @@
 from pathlib import Path
-from typing import get_args
 
 import pytest
 
 from app.generation import GenerationSpec, PromptBuilder, reversed_count
 from app.generation.prompt_builder import PromptTemplates
-from app.response_formats import NeutralFormat, ResponseFormatInput
-from app.response_formats.formats import FrequencyFormat, LikertFormat
 
 FULL_SPEC = GenerationSpec(
     construct_name="Autoeficácia docente",
@@ -14,7 +11,6 @@ FULL_SPEC = GenerationSpec(
     language="pt-BR",
     count=10,
     reversed_count=2,
-    response_format=LikertFormat(points=7),
     reference_examples=("Consigo motivar meus alunos.", "Sei planejar boas aulas."),
     item_referent="indivíduo",
     extra_instructions="No máximo 15 palavras por item.",
@@ -36,7 +32,7 @@ def test_given_every_field_filled_when_building_prompt_then_each_part_is_in_the_
         "The items refer to: indivíduo.",
         "write 10 new items",
         "Exactly 2 of them must be reverse-keyed",
-        "7-point Likert scale",
+        "neutral declarative statement",
         "this language: pt-BR",
         "No máximo 15 palavras por item.",
         '{"items": [{"text": "the item", "reversed": false}]}',
@@ -54,7 +50,6 @@ def test_given_optional_fields_empty_when_building_prompt_then_their_sections_ar
         language="en",
         count=5,
         reversed_count=0,
-        response_format=NeutralFormat(),
     )
 
     # When
@@ -77,7 +72,6 @@ def test_given_dollar_signs_in_user_text_when_building_prompt_then_they_are_kept
         language="pt-BR",
         count=3,
         reversed_count=0,
-        response_format=FrequencyFormat(),
     )
 
     # When
@@ -119,11 +113,9 @@ def test_given_count_and_ratio_when_computing_reversed_count_then_halves_round_u
 
 
 def test_given_current_version_when_listing_texts_then_every_text_the_code_uses_exists() -> None:
-    # Given: the texts PromptBuilder asks for and one per registered response format
-    format_classes = get_args(get_args(ResponseFormatInput)[0])
+    # Given: the texts PromptBuilder asks for
     needed = {"generate_items", "examples", "referent", "extra_instructions"}
     needed |= {"reversed_none", "reversed_some"}
-    needed |= {format_class.prompt_template for format_class in format_classes}
 
     # When
     available = PromptTemplates().names()
@@ -137,5 +129,5 @@ def test_given_missing_text_when_rendering_then_error_names_the_text_and_file() 
     templates = PromptTemplates()
 
     # When / Then
-    with pytest.raises(KeyError, match=r"format_emoji.*v1\.toml"):
-        templates.render("format_emoji")
+    with pytest.raises(KeyError, match=r"examples_v9.*v1\.toml"):
+        templates.render("examples_v9")

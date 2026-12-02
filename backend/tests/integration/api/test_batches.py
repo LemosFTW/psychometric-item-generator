@@ -43,7 +43,7 @@ def test_given_ready_construct_when_posting_batch_then_it_starts_running_and_fin
     client: TestClient, batches_url: str, provider: ProviderStub
 ) -> None:
     # Given
-    data = {"requested_count": 5, "reversed_ratio": 0.2, "response_format": {"type": "likert"}}
+    data = {"requested_count": 5, "reversed_ratio": 0.2}
 
     # When
     started = client.post(batches_url, json=data)
@@ -71,19 +71,6 @@ def test_given_model_answering_prose_when_posting_batch_then_batch_fails_with_co
     # Then
     assert (finished["status"], finished["error_code"]) == ("failed", "batch_invalid_response")
     assert finished["item_count"] == 0
-
-
-def test_given_unknown_response_format_when_posting_batch_then_request_is_rejected(
-    client: TestClient, batches_url: str
-) -> None:
-    # Given
-    data = {"requested_count": 5, "response_format": {"type": "emoji"}}
-
-    # When
-    response = client.post(batches_url, json=data)
-
-    # Then
-    assert response.status_code == 422
 
 
 def test_given_construct_without_definition_when_posting_batch_then_422_with_code(

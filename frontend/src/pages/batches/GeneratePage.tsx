@@ -11,7 +11,7 @@ import { useConnectors } from "../../hooks/useConnectors";
 import { providerLabel } from "../../i18n/providers";
 import { acknowledgeSendWarning, needsSendWarning } from "../../lib/externalProviders";
 import { useNumberParam } from "../../lib/useNumberParam";
-import { FORMAT_OPTIONS, type FormatType, type FormState, toBatchInput } from "./batchForm";
+import { type FormState, toBatchInput } from "./batchForm";
 import { Breadcrumbs } from "../../components/Breadcrumbs";
 import { useTrail } from "../../hooks/useTrail";
 
@@ -65,29 +65,13 @@ function GenerateForm({ scaleId, constructId, connectors, cancelTo }: GenerateFo
     count: 10,
     reversedPercent: 0,
     connectorId: defaultConnector?.id ?? null,
-    formatType: "",
-    points: 5,
-    dichotomous: "yes_no",
-    otherDescription: "",
     instructions: "",
   });
   const [warningFor, setWarningFor] = useState<Connector | null>(null);
   const chosen = connectors.find((connector) => connector.id === form.connectorId);
-  const usesPoints = FORMAT_OPTIONS.some(
-    (option) => option.value === form.formatType && option.defaultPoints !== undefined,
-  );
 
   function update<Key extends keyof FormState>(key: Key, value: FormState[Key]) {
     setForm((current) => ({ ...current, [key]: value }));
-  }
-
-  function chooseFormat(formatType: FormatType) {
-    const option = FORMAT_OPTIONS.find((candidate) => candidate.value === formatType);
-    setForm((current) => ({
-      ...current,
-      formatType,
-      points: option?.defaultPoints ?? current.points,
-    }));
   }
 
   function send() {
@@ -166,69 +150,6 @@ function GenerateForm({ scaleId, constructId, connectors, cancelTo }: GenerateFo
           </select>
         )}
       </Field>
-      <div className="field-row">
-        <Field label="Formato de resposta" term="formato" hint="Opcional.">
-          {({ inputId, hintId }) => (
-            <select
-              id={inputId}
-              aria-describedby={hintId}
-              value={form.formatType}
-              onChange={(event) => chooseFormat(event.target.value as FormatType)}
-            >
-              {FORMAT_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
-        {usesPoints && (
-          <Field label="Número de pontos" hint="De 2 a 11.">
-            {({ inputId, hintId }) => (
-              <input
-                id={inputId}
-                aria-describedby={hintId}
-                type="number"
-                min={2}
-                max={11}
-                required
-                value={form.points}
-                onChange={(event) => update("points", event.target.valueAsNumber)}
-              />
-            )}
-          </Field>
-        )}
-        {form.formatType === "dichotomous" && (
-          <Field label="Respostas">
-            {({ inputId }) => (
-              <select
-                id={inputId}
-                value={form.dichotomous}
-                onChange={(event) =>
-                  update("dichotomous", event.target.value as FormState["dichotomous"])
-                }
-              >
-                <option value="yes_no">Sim / não</option>
-                <option value="true_false">Verdadeiro / falso</option>
-              </select>
-            )}
-          </Field>
-        )}
-      </div>
-      {form.formatType === "other" && (
-        <Field label="Descrição do formato">
-          {({ inputId }) => (
-            <input
-              id={inputId}
-              required
-              maxLength={500}
-              value={form.otherDescription}
-              onChange={(event) => update("otherDescription", event.target.value)}
-            />
-          )}
-        </Field>
-      )}
       <Field
         label="Instruções adicionais"
         hint="Opcional. Por exemplo: público-alvo, tamanho máximo do item, termos a evitar."

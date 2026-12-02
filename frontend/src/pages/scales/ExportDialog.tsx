@@ -75,8 +75,8 @@ export function ExportDialog({ scaleId, open, onClose }: ExportDialogProps) {
           </label>
         </fieldset>
         <p className="field-hint">
-          O arquivo traz código, construto, texto, invertido, formato de resposta e lote de origem
-          de cada item. Chaves de API e prompts não fazem parte da exportação.
+          O arquivo traz código, construto, texto, invertido e lote de origem de cada item. Chaves
+          de API e prompts não fazem parte da exportação.
         </p>
       </div>
       <div className="actions">

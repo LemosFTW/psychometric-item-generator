@@ -46,7 +46,7 @@ const STAGES = [
   },
   {
     title: "Gere",
-    text: "Peça lotes de itens a um modelo de linguagem, comercial ou rodando no seu computador, escolhendo quantos itens, quantos invertidos e o formato de resposta.",
+    text: "Peça lotes de itens a um modelo de linguagem, comercial ou rodando no seu computador, escolhendo quantos itens e quantos invertidos.",
   },
   {
     title: "Revise e exporte",

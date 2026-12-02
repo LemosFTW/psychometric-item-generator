@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import type { Construct, Item } from "../../api/types";
 import { Bubble } from "../../components/Bubble";
 import { ITEM_MARKS } from "../../components/itemMarks";
-import { ITEM_STATUS_LABELS, responseFormatLabel } from "../../i18n/labels";
+import { ITEM_STATUS_LABELS } from "../../i18n/labels";
 
 type Direction = "ascending" | "descending";
 
@@ -59,12 +59,6 @@ function columns(constructs: Construct[]): Column[] {
       label: "Invertido",
       sortValue: (item) => (item.is_reversed ? 1 : 0),
       render: (item) => (item.is_reversed ? "Sim" : "Não"),
-    },
-    {
-      key: "format",
-      label: "Formato",
-      sortValue: (item) => responseFormatLabel(item.response_format),
-      render: (item) => responseFormatLabel(item.response_format),
     },
     {
       key: "batch",

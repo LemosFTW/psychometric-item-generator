@@ -38,11 +38,11 @@ class ItemRepository(Repository[Item]):
     ) -> Sequence[Item]:
         """Return the items of a scale, grouped by construct; each filter is optional.
 
-        The origin batch and the original of a duplicate come in the same round trip, since
-        the list shows the batch's response format and the original's code for every item.
+        The original of a duplicate comes in the same round trip, since the list shows its
+        code for every duplicate.
         """
         query = select(Item).join(Construct, Item.construct_id == Construct.id)
-        query = query.options(selectinload(Item.batch), selectinload(Item.duplicate_of))
+        query = query.options(selectinload(Item.duplicate_of))
         query = query.where(Construct.scale_id == scale_id)
         if status is not None:
             query = query.where(Item.status == status)

@@ -1,7 +1,7 @@
 """Item: one candidate statement of the scale, under review."""
 
 from datetime import datetime
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING
 
 from sqlalchemy import ForeignKey, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -50,8 +50,3 @@ class Item(Base):
     def duplicate_of_code(self) -> str | None:
         """Code of the item this one repeats, shown next to the duplicate mark."""
         return self.duplicate_of.code if self.duplicate_of else None
-
-    @property
-    def response_format(self) -> dict[str, Any] | None:
-        """Response format the item was written for: the one of its origin batch."""
-        return self.batch.response_format

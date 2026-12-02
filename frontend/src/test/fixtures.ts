@@ -52,7 +52,6 @@ export function aBatch(overrides: Partial<Batch> = {}): Batch {
     temperature: null,
     requested_count: 10,
     reversed_ratio: 0.2,
-    response_format: null,
     extra_instructions: null,
     status: "completed",
     error_code: null,
@@ -80,7 +79,6 @@ export function anItem(overrides: Partial<Item> = {}): Item {
     status: "pending",
     duplicate_of_id: null,
     duplicate_of_code: null,
-    response_format: null,
     updated_at: "2026-12-01T12:00:00Z",
     ...overrides,
   };

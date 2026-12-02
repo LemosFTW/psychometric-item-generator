@@ -1,12 +1,11 @@
 """Request and response bodies of the batch routes (RF04, RF05, RF09)."""
 
 from datetime import datetime
-from typing import Annotated, Any
+from typing import Annotated
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
 from app.models import BatchStatus
-from app.response_formats import ResponseFormatInput
 from app.schemas.common import blank_to_none
 from app.schemas.items import ItemRead
 
@@ -14,14 +13,13 @@ from app.schemas.items import ItemRead
 class BatchInput(BaseModel):
     """What the user asks for when generating a batch.
 
-    Without `connector_id` the default connector is used; without `response_format` the
-    items are written as neutral statements.
+    Without `connector_id` the default connector is used. Items are written as neutral
+    statements, for any response format the researcher chooses later.
     """
 
     requested_count: Annotated[int, Field(ge=1, le=100)]
     reversed_ratio: Annotated[float, Field(ge=0, le=1)] = 0.0
     connector_id: int | None = None
-    response_format: ResponseFormatInput | None = None
     # The limit sits on the text itself: on the outer type it would also run on None (blank).
     extra_instructions: Annotated[
         Annotated[str, StringConstraints(max_length=2000)] | None, AfterValidator(blank_to_none)
@@ -41,7 +39,6 @@ class BatchSummary(BaseModel):
     temperature: float | None
     requested_count: int
     reversed_ratio: float
-    response_format: dict[str, Any] | None
     extra_instructions: str | None
     status: BatchStatus
     error_code: str | None
