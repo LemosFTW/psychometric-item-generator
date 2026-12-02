@@ -1,4 +1,4 @@
-import { useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 
 import type { ItemStatus } from "../../api/types";
 import { Field } from "../../components/Field";
@@ -6,9 +6,11 @@ import { EmptyNotice, ErrorNotice, LoadingNotice } from "../../components/QueryN
 import { useConstructs } from "../../hooks/useConstructs";
 import { useItems, useUpdateItem } from "../../hooks/useItems";
 import { ITEM_STATUS_LABELS } from "../../i18n/labels";
+import { useReturnTo } from "../../lib/returnTo";
 import { useNumberParam } from "../../lib/useNumberParam";
 import { ItemReviewRow } from "./ItemReviewRow";
 import { ItemTable } from "./ItemTable";
+import { useReviewSelection } from "./useReviewSelection";
 
 const STATUSES = Object.keys(ITEM_STATUS_LABELS) as ItemStatus[];
 
@@ -26,6 +28,8 @@ function numberFilter(value: string | null): number | undefined {
 export function ItemsTab() {
   const scaleId = useNumberParam("scaleId");
   const [search, setSearch] = useSearchParams();
+  const location = useLocation();
+  const returnTo = useReturnTo();
   const filters = {
     constructId: numberFilter(search.get("construto")),
     batchId: numberFilter(search.get("lote")),
@@ -39,6 +43,9 @@ export function ItemsTab() {
   const constructs = useConstructs(scaleId);
   const update = useUpdateItem(scaleId);
   const asTable = search.get("visao") === "tabela";
+  const review = useReviewSelection(items.data ?? [], (item, status) =>
+    update.mutate({ itemId: item.id, changes: { status } }),
+  );
   const batchIds = [...new Set(allItems.data?.map((item) => item.batch_id))].sort((a, b) => a - b);
   const originals = allItems.data?.filter((item) => item.duplicate_of_id === null) ?? [];
 
@@ -53,12 +60,18 @@ export function ItemsTab() {
         }
         return next;
       },
-      { replace: true },
+      // Keep the router state, so the way back survives a change of filter.
+      { replace: true, state: location.state as unknown },
     );
   }
 
   return (
     <section className="page" aria-labelledby="items-title">
+      {returnTo && (
+        <p className="page-context">
+          <Link to={returnTo.path}>{returnTo.label}</Link>
+        </p>
+      )}
       <div className="items-header">
         <h2 id="items-title" className="page-section-title">
           Itens
@@ -149,19 +162,31 @@ export function ItemsTab() {
           {asTable ? (
             <ItemTable items={items.data} constructs={constructs.data ?? []} />
           ) : (
-            <ol className="record-list" aria-label="Itens da escala">
-              {items.data.map((item) => (
-                <ItemReviewRow
-                  key={item.id}
-                  item={item}
-                  constructs={constructs.data ?? []}
-                  originals={originals}
-                  showConstruct={filters.constructId === undefined}
-                  busy={update.isPending}
-                  onChange={(changes) => update.mutate({ itemId: item.id, changes })}
-                />
-              ))}
-            </ol>
+            <>
+              <p className="record-meta review-hint">
+                Clique num item para ver as ações. Pelo teclado: <kbd>↑</kbd> <kbd>↓</kbd> para
+                andar entre os itens, <kbd>A</kbd> aprovar, <kbd>D</kbd> descartar, <kbd>P</kbd>{" "}
+                voltar para pendente, <kbd>E</kbd> editar e <kbd>Esc</kbd> fechar.
+              </p>
+              <ol className="record-list" aria-label="Itens da escala">
+                {items.data.map((item) => (
+                  <ItemReviewRow
+                    key={item.id}
+                    item={item}
+                    constructs={constructs.data ?? []}
+                    originals={originals}
+                    showConstruct={filters.constructId === undefined}
+                    busy={update.isPending}
+                    open={review.openId === item.id}
+                    onToggle={() => review.toggle(item)}
+                    editing={review.editingId === item.id}
+                    onEditingChange={(editing) => review.setEditing(item, editing)}
+                    onDecide={(status) => review.decide(item, status)}
+                    onChange={(changes) => update.mutate({ itemId: item.id, changes })}
+                  />
+                ))}
+              </ol>
+            </>
           )}
         </>
       )}

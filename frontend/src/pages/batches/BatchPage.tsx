@@ -5,6 +5,7 @@ import { PageHeader } from "../../components/PageHeader";
 import { ErrorNotice, LoadingNotice } from "../../components/QueryNotice";
 import { useBatch } from "../../hooks/useBatches";
 import { useItems } from "../../hooks/useItems";
+import { returnState } from "../../lib/returnTo";
 import { useNumberParam } from "../../lib/useNumberParam";
 import { BatchOutcome } from "./BatchOutcome";
 import { BatchParameters } from "./BatchParameters";
@@ -34,7 +35,14 @@ export function BatchPage() {
         }
         actions={
           batch.data.status === "completed" && (
-            <Link className="button" to={`/escalas/${scaleId}/itens?lote=${batchId}`}>
+            <Link
+              className="button"
+              to={`/escalas/${scaleId}/itens?lote=${batchId}`}
+              state={returnState(
+                `/escalas/${scaleId}/construtos/${constructId}/lotes/${batchId}`,
+                `Voltar para o lote ${batchId}`,
+              )}
+            >
               Revisar itens deste lote
             </Link>
           )

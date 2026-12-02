@@ -46,3 +46,9 @@ if (!("showModal" in dialogPrototype) || dialogPrototype.showModal === undefined
     },
   });
 }
+
+// jsdom does no layout, so it has no scrollIntoView; scrolling is irrelevant to the tests.
+const elementPrototype: Partial<Element> = Element.prototype;
+if (elementPrototype.scrollIntoView === undefined) {
+  Object.assign(elementPrototype, { scrollIntoView: () => undefined });
+}

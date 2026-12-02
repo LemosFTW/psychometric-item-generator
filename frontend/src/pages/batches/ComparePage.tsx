@@ -8,6 +8,7 @@ import { ErrorNotice, LoadingNotice } from "../../components/QueryNotice";
 import { useComparison } from "../../hooks/useBatches";
 import { useUpdateItem } from "../../hooks/useItems";
 import { useNumberParam } from "../../lib/useNumberParam";
+import { DECISIONS } from "../items/decisions";
 import { BatchParameters } from "./BatchParameters";
 
 type ComparedBatch = BatchComparison["first"];
@@ -19,6 +20,9 @@ interface PairingState {
   /** Ids lit up together while the pointer or focus is on one of a linked pair. */
   highlighted: ReadonlySet<number>;
   busy: boolean;
+  /** The item whose actions are showing; clicking an item's text opens it. */
+  openId: number | null;
+  toggle: (item: Item) => void;
   /** Codes of the items that repeat each item, across both batches. */
   repeatedBy: ReadonlyMap<number, string[]>;
   startPairing: (item: Item) => void;
@@ -41,6 +45,7 @@ export function ComparePage() {
   const update = useUpdateItem(scaleId);
   const [pairing, setPairing] = useState<Item | null>(null);
   const [hovered, setHovered] = useState<Item | null>(null);
+  const [openId, setOpenId] = useState<number | null>(null);
 
   const items = comparison.data
     ? [...comparison.data.first.items, ...comparison.data.second.items]
@@ -80,8 +85,13 @@ export function ComparePage() {
     pairing,
     highlighted: linkedIds(hovered, items),
     busy: update.isPending,
+    openId,
+    toggle: (item) => setOpenId((current) => (current === item.id ? null : item.id)),
     repeatedBy,
-    startPairing: setPairing,
+    startPairing: (item) => {
+      setOpenId(null);
+      setPairing(item);
+    },
     highlight: setHovered,
     change: (item, changes) => {
       setPairing(null);
@@ -207,9 +217,12 @@ function ComparedItem(props: { item: Item; canBeOriginal: boolean; state: Pairin
   const { item, canBeOriginal, state } = props;
   const repeatedBy = state.repeatedBy.get(item.id) ?? [];
   const isPairing = state.pairing?.id === item.id;
+  const open = state.openId === item.id && !state.pairing;
+  const panelId = `compare-actions-${item.id}`;
   return (
     <ItemLine
       item={item}
+      toggle={{ open, controls: panelId, onToggle: () => state.toggle(item) }}
       data-highlighted={state.highlighted.has(item.id) || undefined}
       data-pairing={isPairing || undefined}
       onMouseEnter={() => state.highlight(item)}
@@ -217,55 +230,70 @@ function ComparedItem(props: { item: Item; canBeOriginal: boolean; state: Pairin
       onFocus={() => state.highlight(item)}
       onBlur={() => state.highlight(null)}
     >
-      <div className="item-extra">
-        {(item.duplicate_of_code !== null || repeatedBy.length > 0) && (
-          <p className="item-tags">
-            {item.duplicate_of_code && <span>Duplicado de {item.duplicate_of_code}</span>}
-            {repeatedBy.length > 0 && <span>Repetido em {repeatedBy.join(", ")}</span>}
-          </p>
-        )}
-        <div className="item-actions" role="group" aria-label={`Ações do item ${item.code}`}>
+      {(item.duplicate_of_code !== null || repeatedBy.length > 0 || open || canBeOriginal) && (
+        <div className="item-extra">
+          {(item.duplicate_of_code !== null || repeatedBy.length > 0) && (
+            <p className="item-tags">
+              {item.duplicate_of_code && <span>Duplicado de {item.duplicate_of_code}</span>}
+              {repeatedBy.length > 0 && <span>Repetido em {repeatedBy.join(", ")}</span>}
+            </p>
+          )}
           {canBeOriginal && state.pairing && (
-            <button
-              type="button"
-              className="button button-small button-primary"
-              disabled={state.busy}
-              onClick={() =>
-                state.pairing && state.change(state.pairing, { duplicate_of_id: item.id })
-              }
-            >
-              É o original de {state.pairing.code}
-            </button>
-          )}
-          {!state.pairing && item.duplicate_of_id === null && (
-            <button type="button" className="link-button" onClick={() => state.startPairing(item)}>
-              Marcar como duplicado
-            </button>
-          )}
-          {!state.pairing && item.duplicate_of_id !== null && (
-            <>
+            <div className="item-actions">
               <button
                 type="button"
-                className="link-button"
+                className="button button-small button-primary"
                 disabled={state.busy}
-                onClick={() => state.change(item, { duplicate_of_id: null })}
+                onClick={() =>
+                  state.pairing && state.change(state.pairing, { duplicate_of_id: item.id })
+                }
               >
-                Desmarcar duplicado
+                É o original de {state.pairing.code}
               </button>
-              {item.status !== "discarded" && (
+            </div>
+          )}
+          {open && (
+            <div
+              id={panelId}
+              className="item-actions"
+              role="group"
+              aria-label={`Ações do item ${item.code}`}
+            >
+              <div className="decisions">
+                {DECISIONS.filter((decision) => decision.status !== item.status).map((decision) => (
+                  <button
+                    key={decision.status}
+                    type="button"
+                    className="button button-small"
+                    disabled={state.busy}
+                    onClick={() => state.change(item, { status: decision.status })}
+                  >
+                    {decision.label}
+                  </button>
+                ))}
+              </div>
+              {item.duplicate_of_id === null ? (
+                <button
+                  type="button"
+                  className="link-button"
+                  onClick={() => state.startPairing(item)}
+                >
+                  Marcar como duplicado
+                </button>
+              ) : (
                 <button
                   type="button"
                   className="link-button"
                   disabled={state.busy}
-                  onClick={() => state.change(item, { status: "discarded" })}
+                  onClick={() => state.change(item, { duplicate_of_id: null })}
                 >
-                  Descartar
+                  Desmarcar duplicado
                 </button>
               )}
-            </>
+            </div>
           )}
         </div>
-      </div>
+      )}
     </ItemLine>
   );
 }

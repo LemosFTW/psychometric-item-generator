@@ -71,6 +71,11 @@ function nth<T>(list: T[], index: number): T {
   return value;
 }
 
+/** Click an item's text, which opens its actions. */
+async function openItem(user: ReturnType<typeof renderApp>["user"], code: string) {
+  await user.click(within(row(code)).getByRole("button", { expanded: false }));
+}
+
 describe("ItemsTab", () => {
   test("given a pending item, when approving it, then its status changes and only the status is sent", async () => {
     // Given
@@ -79,6 +84,7 @@ describe("ItemsTab", () => {
     await screen.findByText("PL01");
 
     // When
+    await openItem(user, "PL01");
     await user.click(within(row("PL01")).getByRole("button", { name: "Aprovar" }));
 
     // Then
@@ -96,6 +102,7 @@ describe("ItemsTab", () => {
     await screen.findByText("PL01");
 
     // When
+    await openItem(user, "PL01");
     await user.click(within(row("PL01")).getByRole("button", { name: "Editar" }));
     const editor = screen.getByLabelText("Texto do item PL01");
     await user.clear(editor);
@@ -120,6 +127,7 @@ describe("ItemsTab", () => {
     await screen.findByText("PL02");
 
     // When
+    await openItem(user, "PL02");
     await user.click(within(row("PL02")).getByRole("button", { name: "Marcar como duplicado" }));
     const dialog = screen.getByRole("dialog", { name: "Marcar PL02 como duplicado" });
     const options = within(within(dialog).getByLabelText("Item original")).getAllByRole("option");
@@ -140,6 +148,7 @@ describe("ItemsTab", () => {
     await screen.findByText("PL01");
 
     // When
+    await openItem(user, "PL01");
     await user.click(within(row("PL01")).getByRole("button", { name: "Mover para construto" }));
     const dialog = screen.getByRole("dialog", { name: "Mover PL01 para outro construto" });
     await user.click(within(dialog).getByRole("button", { name: "Mover" }));
@@ -226,5 +235,61 @@ describe("ItemsTab", () => {
       "aria-sort",
       "descending",
     );
+  });
+  test("given the review list, when it opens, then no item shows its actions until clicked", async () => {
+    // Given
+    serveReview([anItem({ id: 1, code: "PL01" }), anItem({ id: 2, code: "PL02" })]);
+    const { user } = renderApp("/escalas/1/itens");
+    await screen.findByText("PL02");
+    expect(screen.queryByRole("button", { name: "Aprovar" })).not.toBeInTheDocument();
+
+    // When
+    await openItem(user, "PL02");
+
+    // Then
+    expect(screen.getAllByRole("button", { name: "Aprovar" })).toHaveLength(1);
+    expect(within(row("PL02")).getByRole("button", { name: "Aprovar" })).toBeVisible();
+  });
+
+  test("given pending items, when reviewing with the keyboard, then each decision is sent and the next item opens", async () => {
+    // Given
+    const { patches } = serveReview([
+      anItem({ id: 1, code: "PL01" }),
+      anItem({ id: 2, code: "PL02", text: "Outro item." }),
+    ]);
+    const { user } = renderApp("/escalas/1/itens");
+    await screen.findByText("PL02");
+
+    // When
+    await user.keyboard("{ArrowDown}");
+    await user.keyboard("a");
+    await within(row("PL02")).findByRole("button", { name: "Aprovar" });
+    await user.keyboard("d");
+
+    // Then
+    expect(
+      await within(row("PL02")).findByRole("button", { name: "Voltar para pendente" }),
+    ).toBeVisible();
+    expect(row("PL01")).toHaveTextContent("Aprovado");
+    expect(row("PL02")).toHaveTextContent("Descartado");
+    expect(patches).toEqual([{ status: "approved" }, { status: "discarded" }]);
+  });
+
+  test("given an open item, when typing its new text, then the shortcut letters are not taken as decisions", async () => {
+    // Given
+    const { patches } = serveReview([anItem({ id: 1, code: "PL01" })]);
+    const { user } = renderApp("/escalas/1/itens");
+    await screen.findByText("PL01");
+    await openItem(user, "PL01");
+
+    // When
+    await user.keyboard("e");
+    const editor = screen.getByLabelText("Texto do item PL01");
+    await user.clear(editor);
+    await user.type(editor, "Ad");
+
+    // Then
+    expect(editor).toHaveValue("Ad");
+    expect(patches).toEqual([]);
   });
 });

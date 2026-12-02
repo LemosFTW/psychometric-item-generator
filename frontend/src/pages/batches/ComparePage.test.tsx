@@ -66,6 +66,7 @@ describe("ComparePage", () => {
     await screen.findByText("PL02");
 
     // When
+    await user.click(within(line("PL02")).getByRole("button", { expanded: false }));
     await user.click(within(line("PL02")).getByRole("button", { name: "Marcar como duplicado" }));
     expect(screen.getByRole("status")).toHaveTextContent(
       "Escolha na outra coluna o item que PL02 repete.",
@@ -89,6 +90,7 @@ describe("ComparePage", () => {
     );
     const { user } = renderApp(COMPARE_URL);
     await screen.findByText("PL02");
+    await user.click(within(line("PL02")).getByRole("button", { expanded: false }));
     await user.click(within(line("PL02")).getByRole("button", { name: "Marcar como duplicado" }));
 
     // When
@@ -117,6 +119,7 @@ describe("ComparePage", () => {
     await screen.findByText("PL02");
 
     // When
+    await user.click(within(line("PL02")).getByRole("button", { expanded: false }));
     await user.click(within(line("PL02")).getByRole("button", { name: "Descartar" }));
 
     // Then

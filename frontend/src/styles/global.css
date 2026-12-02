@@ -640,3 +640,57 @@ details > summary {
     transition: none;
   }
 }
+
+/* Review list: the item's text opens its actions */
+
+.item-toggle {
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.item-toggle:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--color-rule);
+  text-underline-offset: 0.2em;
+}
+
+.item-row[data-status="discarded"] .item-toggle:hover {
+  text-decoration: line-through;
+}
+
+/* The tint reaches past the line on both sides through shadows, so nothing moves. */
+.record-list > .item-row[data-open="true"] {
+  background: var(--color-form-tint);
+  box-shadow:
+    calc(-1 * var(--space-3)) 0 0 var(--color-form-tint),
+    calc(-1 * var(--space-3) - 3px) 0 0 var(--color-form-ink),
+    var(--space-3) 0 0 var(--color-form-tint);
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.4em;
+  padding: 0 0.3em;
+  border: 1px solid var(--color-rule);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  background: var(--color-paper);
+  color: var(--color-graphite-soft);
+  font: inherit;
+  font-size: 0.75em;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.button kbd {
+  margin-left: var(--space-1);
+}
+
+.review-hint {
+  max-width: var(--measure);
+}
