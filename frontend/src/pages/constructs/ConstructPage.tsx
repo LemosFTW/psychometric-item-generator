@@ -6,15 +6,16 @@ import { PageHeader } from "../../components/PageHeader";
 import { ErrorNotice, LoadingNotice } from "../../components/QueryNotice";
 import { TabNav } from "../../components/TabNav";
 import { useConstruct, useDeleteConstruct } from "../../hooks/useConstructs";
-import { useScale } from "../../hooks/useScales";
 import { useNumberParam } from "../../lib/useNumberParam";
+import { Breadcrumbs } from "../../components/Breadcrumbs";
+import { useTrail } from "../../hooks/useTrail";
 
 /** Página do construto: its actions and the tabs Lotes and Definição. */
 export function ConstructPage() {
   const scaleId = useNumberParam("scaleId");
   const constructId = useNumberParam("constructId");
   const navigate = useNavigate();
-  const scale = useScale(scaleId);
+  const trail = useTrail(scaleId);
   const construct = useConstruct(scaleId, constructId);
   const remove = useDeleteConstruct(scaleId);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -33,9 +34,7 @@ export function ConstructPage() {
       <PageHeader
         title={`${acronym} – ${name}`}
         titleId="construct-title"
-        context={
-          <Link to={`/escalas/${scaleId}`}>{scale.data?.name ?? "Voltar para a escala"}</Link>
-        }
+        context={<Breadcrumbs crumbs={trail} />}
         actions={
           <>
             {acceptsBatches ? (

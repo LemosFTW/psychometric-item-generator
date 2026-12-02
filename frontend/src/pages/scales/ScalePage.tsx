@@ -8,6 +8,7 @@ import { TabNav } from "../../components/TabNav";
 import { useDeleteScale, useScale } from "../../hooks/useScales";
 import { useNumberParam } from "../../lib/useNumberParam";
 import { ExportDialog } from "./ExportDialog";
+import { Breadcrumbs } from "../../components/Breadcrumbs";
 
 /** Página da escala: its data, its actions and the tabs Construtos and Itens. */
 export function ScalePage() {
@@ -30,7 +31,7 @@ export function ScalePage() {
       <PageHeader
         title={scale.data.name}
         titleId="scale-title"
-        context={<Link to="/escalas">Escalas</Link>}
+        context={<Breadcrumbs crumbs={[{ to: "/escalas", label: "Escalas" }]} />}
         lead={
           <>
             {scale.data.objective && <p>{scale.data.objective}</p>}

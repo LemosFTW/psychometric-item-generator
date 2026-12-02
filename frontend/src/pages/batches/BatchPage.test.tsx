@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 
 import { aBatch, aConstruct, aScale, anItem } from "../../test/fixtures";
@@ -24,7 +24,8 @@ describe("BatchPage", () => {
     await screen.findByText("PL01");
 
     // When
-    await user.selectOptions(screen.getByLabelText("Situação"), "pending");
+    const statusFilter = screen.getByRole("group", { name: "Filtrar por situação" });
+    await user.click(within(statusFilter).getByRole("button", { name: /Pendente/ }));
     await user.click(screen.getByRole("link", { name: "Voltar para o lote 3" }));
 
     // Then

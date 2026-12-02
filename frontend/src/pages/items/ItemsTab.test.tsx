@@ -292,4 +292,29 @@ describe("ItemsTab", () => {
     expect(editor).toHaveValue("Ad");
     expect(patches).toEqual([]);
   });
+  test("given items in every status, when choosing a status in the summary, then only those items are listed", async () => {
+    // Given
+    serveReview([
+      anItem({ id: 1, code: "PL01" }),
+      anItem({ id: 2, code: "PL02", status: "approved" }),
+      anItem({ id: 3, code: "PL03", status: "approved" }),
+      anItem({ id: 4, code: "PL04", status: "discarded" }),
+    ]);
+    const { user } = renderApp("/escalas/1/itens");
+    await screen.findByText("PL04");
+    const summary = screen.getByRole("group", { name: "Filtrar por situação" });
+
+    // When
+    await user.click(within(summary).getByRole("button", { name: "Aprovado 2" }));
+
+    // Then
+    expect(within(summary).getByRole("button", { name: "Aprovado 2" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    expect(screen.getByText("PL02")).toBeVisible();
+    expect(screen.getByText("PL03")).toBeVisible();
+    expect(screen.queryByText("PL01")).not.toBeInTheDocument();
+    expect(screen.queryByText("PL04")).not.toBeInTheDocument();
+  });
 });

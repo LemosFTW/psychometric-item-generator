@@ -2,7 +2,7 @@ import { screen, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 
 import type { Item, ItemUpdate } from "../../api/types";
-import { aBatch, anItem } from "../../test/fixtures";
+import { aBatch, aConstruct, aScale, anItem } from "../../test/fixtures";
 import { renderApp } from "../../test/renderApp";
 import { server } from "../../test/server";
 
@@ -18,6 +18,8 @@ function serveComparison(firstItems: Item[], secondItems: Item[]) {
   const inBatch = (batchId: number) =>
     [...items.values()].filter((item) => item.batch_id === batchId);
   server.use(
+    http.get("/api/scales/1", () => HttpResponse.json(aScale())),
+    http.get("/api/scales/1/constructs/1", () => HttpResponse.json(aConstruct())),
     http.get("/api/scales/1/constructs/1/batches/compare", () =>
       HttpResponse.json({
         first: { ...aBatch({ id: 1 }), items: inBatch(1) },

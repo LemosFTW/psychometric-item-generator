@@ -12,11 +12,12 @@ export function useConstructs(scaleId: number) {
   });
 }
 
-/** One construct of a scale. */
-export function useConstruct(scaleId: number, constructId: number) {
+/** One construct of a scale; `enabled` false skips the request (no construct to show). */
+export function useConstruct(scaleId: number, constructId: number, enabled = true) {
   return useQuery({
     queryKey: queryKeys.construct(scaleId, constructId),
     queryFn: () => constructsApi.get(scaleId, constructId),
+    enabled,
   });
 }
 

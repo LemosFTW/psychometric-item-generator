@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 
 import { ItemLine } from "../../components/ItemLine";
 import { PageHeader } from "../../components/PageHeader";
+import { StatusSummary } from "../../components/StatusSummary";
 import { ErrorNotice, LoadingNotice } from "../../components/QueryNotice";
 import { useBatch } from "../../hooks/useBatches";
 import { useItems } from "../../hooks/useItems";
@@ -9,6 +10,8 @@ import { returnState } from "../../lib/returnTo";
 import { useNumberParam } from "../../lib/useNumberParam";
 import { BatchOutcome } from "./BatchOutcome";
 import { BatchParameters } from "./BatchParameters";
+import { Breadcrumbs } from "../../components/Breadcrumbs";
+import { useTrail } from "../../hooks/useTrail";
 
 /** A batch with its full record: parameters, prompt, raw answer and items (RF09). */
 export function BatchPage() {
@@ -17,6 +20,7 @@ export function BatchPage() {
   const batchId = useNumberParam("batchId");
   const batch = useBatch(scaleId, constructId, batchId);
   const items = useItems(scaleId, { batchId });
+  const trail = useTrail(scaleId, constructId);
 
   if (batch.isPending) {
     return <LoadingNotice>Carregando lote…</LoadingNotice>;
@@ -30,13 +34,11 @@ export function BatchPage() {
       <PageHeader
         title={`Lote ${batch.data.id}`}
         titleId="batch-title"
-        context={
-          <Link to={`/escalas/${scaleId}/construtos/${constructId}`}>Voltar para o construto</Link>
-        }
+        context={<Breadcrumbs crumbs={trail} />}
         actions={
           batch.data.status === "completed" && (
             <Link
-              className="button"
+              className="button button-primary"
               to={`/escalas/${scaleId}/itens?lote=${batchId}`}
               state={returnState(
                 `/escalas/${scaleId}/construtos/${constructId}/lotes/${batchId}`,
@@ -67,11 +69,17 @@ export function BatchPage() {
         </details>
       )}
       {items.data && items.data.length > 0 && (
-        <ol className="record-list" aria-label="Itens do lote">
-          {items.data.map((item) => (
-            <ItemLine key={item.id} item={item} />
-          ))}
-        </ol>
+        <section className="page-section" aria-labelledby="batch-items-title">
+          <h2 id="batch-items-title" className="page-section-title">
+            Itens do lote
+          </h2>
+          <StatusSummary items={items.data} />
+          <ol className="record-list" aria-label="Itens do lote">
+            {items.data.map((item) => (
+              <ItemLine key={item.id} item={item} />
+            ))}
+          </ol>
+        </section>
       )}
     </section>
   );

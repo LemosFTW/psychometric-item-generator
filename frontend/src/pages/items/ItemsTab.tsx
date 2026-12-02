@@ -10,6 +10,7 @@ import { useReturnTo } from "../../lib/returnTo";
 import { useNumberParam } from "../../lib/useNumberParam";
 import { ItemReviewRow } from "./ItemReviewRow";
 import { ItemTable } from "./ItemTable";
+import { StatusSummary } from "../../components/StatusSummary";
 import { useReviewSelection } from "./useReviewSelection";
 
 const STATUSES = Object.keys(ITEM_STATUS_LABELS) as ItemStatus[];
@@ -37,13 +38,17 @@ export function ItemsTab() {
       ? (search.get("situacao") as ItemStatus)
       : undefined,
   };
-  const items = useItems(scaleId, filters);
+  // The status filter is applied here, so the summary can count every status.
+  const items = useItems(scaleId, { constructId: filters.constructId, batchId: filters.batchId });
+  const shown = (items.data ?? []).filter(
+    (item) => filters.status === undefined || item.status === filters.status,
+  );
   // Every item of the scale: the batch filter's options and the possible originals.
   const allItems = useItems(scaleId);
   const constructs = useConstructs(scaleId);
   const update = useUpdateItem(scaleId);
   const asTable = search.get("visao") === "tabela";
-  const review = useReviewSelection(items.data ?? [], (item, status) =>
+  const review = useReviewSelection(shown, (item, status) =>
     update.mutate({ itemId: item.id, changes: { status } }),
   );
   const batchIds = [...new Set(allItems.data?.map((item) => item.batch_id))].sort((a, b) => a - b);
@@ -68,8 +73,10 @@ export function ItemsTab() {
   return (
     <section className="page" aria-labelledby="items-title">
       {returnTo && (
-        <p className="page-context">
-          <Link to={returnTo.path}>{returnTo.label}</Link>
+        <p>
+          <Link className="button button-small" to={returnTo.path}>
+            <span aria-hidden="true">←</span> {returnTo.label}
+          </Link>
         </p>
       )}
       <div className="items-header">
@@ -128,22 +135,6 @@ export function ItemsTab() {
             </select>
           )}
         </Field>
-        <Field label="Situação">
-          {({ inputId }) => (
-            <select
-              id={inputId}
-              value={filters.status ?? ""}
-              onChange={(event) => setFilter("situacao", event.target.value)}
-            >
-              <option value="">Todas</option>
-              {STATUSES.map((status) => (
-                <option key={status} value={status}>
-                  {ITEM_STATUS_LABELS[status]}
-                </option>
-              ))}
-            </select>
-          )}
-        </Field>
       </div>
 
       {update.isError && <ErrorNotice error={update.error} />}
@@ -156,11 +147,18 @@ export function ItemsTab() {
       )}
       {items.data && items.data.length > 0 && (
         <>
-          <p role="status" className="record-meta">
-            {items.data.length === 1 ? "1 item" : `${items.data.length} itens`}
+          <StatusSummary
+            items={items.data}
+            selected={filters.status}
+            onSelect={(status) => setFilter("situacao", status ?? "")}
+          />
+          <p role="status" className="visually-hidden">
+            {shown.length === 1 ? "1 item" : `${shown.length} itens`}
           </p>
-          {asTable ? (
-            <ItemTable items={items.data} constructs={constructs.data ?? []} />
+          {shown.length === 0 ? (
+            <EmptyNotice>Nenhum item nesta situação.</EmptyNotice>
+          ) : asTable ? (
+            <ItemTable items={shown} constructs={constructs.data ?? []} />
           ) : (
             <>
               <p className="record-meta review-hint">
@@ -169,13 +167,16 @@ export function ItemsTab() {
                 voltar para pendente, <kbd>E</kbd> editar e <kbd>Esc</kbd> fechar.
               </p>
               <ol className="record-list" aria-label="Itens da escala">
-                {items.data.map((item) => (
+                {shown.map((item) => (
                   <ItemReviewRow
                     key={item.id}
                     item={item}
                     constructs={constructs.data ?? []}
                     originals={originals}
-                    showConstruct={filters.constructId === undefined}
+                    // The construct tag only tells items apart when several constructs are listed.
+                    showConstruct={
+                      filters.constructId === undefined && (constructs.data?.length ?? 0) > 1
+                    }
                     busy={update.isPending}
                     open={review.openId === item.id}
                     onToggle={() => review.toggle(item)}

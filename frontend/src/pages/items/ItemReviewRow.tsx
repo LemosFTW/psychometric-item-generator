@@ -56,7 +56,9 @@ export function ItemReviewRow(props: ItemReviewRowProps) {
           <p className="item-tags">
             {showConstruct && construct && <span>{construct.acronym}</span>}
             {item.is_reversed && <span>Invertido</span>}
-            {item.duplicate_of_code && <span>Duplicado de {item.duplicate_of_code}</span>}
+            {item.duplicate_of_code && (
+              <span data-tag="duplicate">Duplicado de {item.duplicate_of_code}</span>
+            )}
             {item.is_edited && <span title={`Texto original: ${item.original_text}`}>Editado</span>}
           </p>
 

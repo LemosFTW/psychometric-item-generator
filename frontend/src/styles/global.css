@@ -694,3 +694,102 @@ kbd {
 .review-hint {
   max-width: var(--measure);
 }
+
+/* Breadcrumbs: the path above the title, readable at body size */
+
+.breadcrumbs ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.breadcrumbs li + li::before {
+  content: "/";
+  margin-right: var(--space-2);
+  color: var(--color-rule);
+  font-weight: 400;
+}
+
+.breadcrumbs a {
+  color: var(--color-form-ink);
+  text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.page-section {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* Status summary: counts per review status, also the legend of the bubbles */
+
+.status-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-small);
+  font-weight: 600;
+}
+
+p.status-summary {
+  gap: var(--space-2) var(--space-6);
+}
+
+.status-summary-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--color-graphite);
+}
+
+button.status-summary-entry {
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-3);
+  border: 1.5px solid var(--color-rule);
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+button.status-summary-entry:hover {
+  border-color: var(--color-graphite);
+}
+
+button.status-summary-entry[aria-pressed="true"] {
+  border-color: var(--color-graphite);
+  background: var(--color-graphite);
+  color: var(--color-paper);
+}
+
+/* The bubble keeps its meaning on the dark pressed chip. */
+button.status-summary-entry[aria-pressed="true"] > span {
+  filter: invert(1);
+}
+
+/* Item marks as small tags; a duplicate stands out, since it usually leads to a decision */
+
+.item-tags > span {
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-rule);
+  border-radius: var(--radius);
+  background: var(--color-paper);
+  line-height: 1.6;
+}
+
+.item-tags > span[data-tag="duplicate"] {
+  border-color: var(--color-form-ink);
+  color: var(--color-form-ink);
+  font-weight: 600;
+}

@@ -8,32 +8,27 @@ import { PageHeader } from "../../components/PageHeader";
 import { EmptyNotice, ErrorNotice, LoadingNotice } from "../../components/QueryNotice";
 import { useStartBatch } from "../../hooks/useBatches";
 import { useConnectors } from "../../hooks/useConnectors";
-import { useConstruct } from "../../hooks/useConstructs";
 import { providerLabel } from "../../i18n/providers";
 import { acknowledgeSendWarning, needsSendWarning } from "../../lib/externalProviders";
 import { useNumberParam } from "../../lib/useNumberParam";
 import { FORMAT_OPTIONS, type FormatType, type FormState, toBatchInput } from "./batchForm";
+import { Breadcrumbs } from "../../components/Breadcrumbs";
+import { useTrail } from "../../hooks/useTrail";
 
 /** Gerar itens (Tarefa 5): the batch request form. */
 export function GeneratePage() {
   const scaleId = useNumberParam("scaleId");
   const constructId = useNumberParam("constructId");
-  const construct = useConstruct(scaleId, constructId);
   const connectors = useConnectors();
   const constructPath = `/escalas/${scaleId}/construtos/${constructId}`;
+  const trail = useTrail(scaleId, constructId);
 
   return (
     <section className="page" aria-labelledby="generate-title">
       <PageHeader
         title="Gerar itens"
         titleId="generate-title"
-        context={
-          <Link to={constructPath}>
-            {construct.data
-              ? `${construct.data.acronym} – ${construct.data.name}`
-              : "Voltar para o construto"}
-          </Link>
-        }
+        context={<Breadcrumbs crumbs={trail} />}
         lead="Para modelos locais ou definições longas, prefira lotes de dez a vinte itens: as respostas falham menos e a revisão fica mais fácil."
       />
       {connectors.isPending && <LoadingNotice>Carregando conectores…</LoadingNotice>}

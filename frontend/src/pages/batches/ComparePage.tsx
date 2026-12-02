@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
+import { useSearchParams } from "react-router-dom";
 
 import type { BatchComparison, Item, ItemUpdate } from "../../api/types";
 import { ItemLine } from "../../components/ItemLine";
@@ -10,6 +10,8 @@ import { useUpdateItem } from "../../hooks/useItems";
 import { useNumberParam } from "../../lib/useNumberParam";
 import { DECISIONS } from "../items/decisions";
 import { BatchParameters } from "./BatchParameters";
+import { Breadcrumbs } from "../../components/Breadcrumbs";
+import { useTrail } from "../../hooks/useTrail";
 
 type ComparedBatch = BatchComparison["first"];
 
@@ -42,6 +44,7 @@ export function ComparePage() {
   const first = Number(search.get("primeiro")) || null;
   const second = Number(search.get("segundo")) || null;
   const comparison = useComparison(scaleId, constructId, first, second);
+  const trail = useTrail(scaleId, constructId);
   const update = useUpdateItem(scaleId);
   const [pairing, setPairing] = useState<Item | null>(null);
   const [hovered, setHovered] = useState<Item | null>(null);
@@ -104,9 +107,7 @@ export function ComparePage() {
       <PageHeader
         title="Comparar lotes"
         titleId="compare-title"
-        context={
-          <Link to={`/escalas/${scaleId}/construtos/${constructId}`}>Voltar para o construto</Link>
-        }
+        context={<Breadcrumbs crumbs={trail} />}
       />
       {comparison.isPending && <LoadingNotice>Carregando lotes…</LoadingNotice>}
       {comparison.isError && <ErrorNotice error={comparison.error} />}
@@ -234,7 +235,9 @@ function ComparedItem(props: { item: Item; canBeOriginal: boolean; state: Pairin
         <div className="item-extra">
           {(item.duplicate_of_code !== null || repeatedBy.length > 0) && (
             <p className="item-tags">
-              {item.duplicate_of_code && <span>Duplicado de {item.duplicate_of_code}</span>}
+              {item.duplicate_of_code && (
+                <span data-tag="duplicate">Duplicado de {item.duplicate_of_code}</span>
+              )}
               {repeatedBy.length > 0 && <span>Repetido em {repeatedBy.join(", ")}</span>}
             </p>
           )}
