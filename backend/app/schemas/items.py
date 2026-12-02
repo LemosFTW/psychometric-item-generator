@@ -1,7 +1,7 @@
 """Request and response bodies of the item review routes (RF07)."""
 
 from datetime import datetime
-from typing import Annotated, Self
+from typing import Annotated, Any, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -51,4 +51,6 @@ class ItemRead(BaseModel):
     status: ItemStatus
     duplicate_of_id: int | None
     duplicate_of_code: str | None
+    # The response format of the origin batch, stored as sent ({"type": ..., "points": ...}).
+    response_format: dict[str, Any] | None
     updated_at: datetime

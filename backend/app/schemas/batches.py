@@ -3,11 +3,11 @@
 from datetime import datetime
 from typing import Annotated, Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints
 
 from app.models import BatchStatus
 from app.response_formats import ResponseFormatInput
-from app.schemas.common import OptionalText
+from app.schemas.common import blank_to_none
 from app.schemas.items import ItemRead
 
 
@@ -22,7 +22,10 @@ class BatchInput(BaseModel):
     reversed_ratio: Annotated[float, Field(ge=0, le=1)] = 0.0
     connector_id: int | None = None
     response_format: ResponseFormatInput | None = None
-    extra_instructions: Annotated[OptionalText, Field(max_length=2000)] = None
+    # The limit sits on the text itself: on the outer type it would also run on None (blank).
+    extra_instructions: Annotated[
+        Annotated[str, StringConstraints(max_length=2000)] | None, AfterValidator(blank_to_none)
+    ] = None
 
 
 class BatchSummary(BaseModel):

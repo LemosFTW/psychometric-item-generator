@@ -2,6 +2,8 @@
 
 from typing import Any
 
+import httpx
+
 from app.connectors.base import (
     GenerationRequest,
     HttpCall,
@@ -10,6 +12,9 @@ from app.connectors.base import (
     invalid_response,
 )
 from app.connectors.errors import ConnectorError
+
+# Gemini answers a wrong API key with HTTP 400 (not 401) and this reason in error.details.
+_INVALID_KEY_REASON = "API_KEY_INVALID"
 
 
 class GeminiConnector(LLMConnector):
@@ -39,6 +44,21 @@ class GeminiConnector(LLMConnector):
         url = f"{self.base_url}/models/{self.config.model}:generateContent"
         return HttpCall(url=url, headers=headers, body=body)
 
+    def _error_for(self, response: httpx.Response) -> ConnectorError:
+        """Report a wrong API key as connector_auth_failed, like the other providers.
+
+        Steps:
+            1. HTTP 400 whose error.details carry reason API_KEY_INVALID -> connector_auth_failed.
+            2. Anything else -> the usual mapping by status.
+        """
+        # 1.
+        if response.status_code == 400 and _INVALID_KEY_REASON in _error_reasons(response):
+            return ConnectorError(
+                "connector_auth_failed", "The provider rejected the API key: API key not valid."
+            )
+        # 2.
+        return super()._error_for(response)
+
     def _extract_text(self, payload: dict[str, Any]) -> str:
         """Return the text of the first candidate.
 
@@ -64,3 +84,13 @@ class GeminiConnector(LLMConnector):
         if not texts:
             raise invalid_response("the candidate has no text")
         return "".join(texts)
+
+
+def _error_reasons(response: httpx.Response) -> list[str]:
+    try:
+        details = response.json()["error"]["details"]
+    except (ValueError, KeyError, TypeError):
+        return []
+    if not isinstance(details, list):
+        return []
+    return [str(detail.get("reason")) for detail in details if isinstance(detail, dict)]

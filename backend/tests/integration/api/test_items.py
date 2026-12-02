@@ -122,3 +122,22 @@ def test_given_item_when_marking_duplicate_of_itself_then_422_with_code(
     # Then
     assert response.status_code == 422
     assert response.json()["code"] == "item_duplicate_of_itself"
+
+
+def test_given_batch_with_response_format_when_listing_then_each_item_carries_it(
+    client: TestClient, session: Session
+) -> None:
+    # Given: one batch with a Likert format and one without a format
+    scale = make_scale(session)
+    construct = make_construct(session, scale, acronym="AE")
+    likert = {"type": "likert", "points": 5}
+    make_item(session, make_batch(session, construct, response_format=likert), code="AE01")
+    make_item(session, make_batch(session, construct), code="AE02")
+    session.commit()
+
+    # When
+    response = client.get(f"/api/scales/{scale.id}/items")
+
+    # Then
+    formats = {item["code"]: item["response_format"] for item in response.json()}
+    assert formats == {"AE01": likert, "AE02": None}

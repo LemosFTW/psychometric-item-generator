@@ -2,9 +2,9 @@
 
 from typing import Annotated
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, SecretStr
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, SecretStr, StringConstraints
 
-from app.schemas.common import OptionalText, RequiredText
+from app.schemas.common import RequiredText, blank_to_none
 
 
 def _http_url(value: str | None) -> str | None:
@@ -28,7 +28,12 @@ class ConnectorInput(BaseModel):
 
     name: Annotated[RequiredText, Field(max_length=200)]
     provider_type: Annotated[RequiredText, Field(max_length=32)]
-    base_url: Annotated[OptionalText, AfterValidator(_http_url), Field(max_length=500)] = None
+    # The limit sits on the text itself: on the outer type it would also run on None (blank).
+    base_url: Annotated[
+        Annotated[str, StringConstraints(max_length=500)] | None,
+        AfterValidator(blank_to_none),
+        AfterValidator(_http_url),
+    ] = None
     model: Annotated[RequiredText, Field(max_length=200)]
     api_key: Annotated[SecretStr | None, AfterValidator(_blank_secret_to_none)] = None
     clear_api_key: bool = False

@@ -55,3 +55,42 @@ def test_given_candidate_without_text_when_generating_then_invalid_response_erro
     with pytest.raises(ConnectorError) as raised:
         connector.generate(GenerationRequest(prompt="Gere itens"))
     assert raised.value.code == "connector_invalid_response"
+
+
+def gemini_error(message: str, reason: str | None = None) -> dict[str, object]:
+    details = [{"@type": "type.googleapis.com/google.rpc.ErrorInfo", "reason": reason}]
+    return {
+        "error": {
+            "code": 400,
+            "message": message,
+            "status": "INVALID_ARGUMENT",
+            "details": details if reason else [],
+        }
+    }
+
+
+def test_given_invalid_api_key_when_generating_then_auth_failed_error() -> None:
+    # Given: Gemini answers a wrong key with 400, not 401
+    stub = ProviderStub(
+        status_code=400,
+        payload=gemini_error("API key not valid. Please pass a valid API key.", "API_KEY_INVALID"),
+    )
+    connector = make_connector(stub)
+
+    # When / Then
+    with pytest.raises(ConnectorError) as raised:
+        connector.generate(GenerationRequest(prompt="Gere itens", max_tokens=300))
+    assert raised.value.code == "connector_auth_failed"
+
+
+def test_given_other_bad_request_when_generating_then_request_failed_with_provider_message() -> (
+    None
+):
+    # Given
+    stub = ProviderStub(status_code=400, payload=gemini_error("Invalid JSON payload received."))
+    connector = make_connector(stub)
+
+    # When / Then
+    with pytest.raises(ConnectorError, match="Invalid JSON payload") as raised:
+        connector.generate(GenerationRequest(prompt="Gere itens", max_tokens=300))
+    assert raised.value.code == "connector_request_failed"

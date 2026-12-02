@@ -107,7 +107,7 @@ class LLMConnector(ABC):
             1. Send the request with the connector's time limit:
                 1.1. no answer in time -> connector_timeout;
                 1.2. no connection (wrong address, server off) -> connector_unreachable.
-            2. HTTP error status -> a code by status (see `_http_error`), carrying the
+            2. HTTP error status -> a code by status (see `_error_for`), carrying the
                provider's own message.
             3. Read the body as a JSON object; anything else -> connector_invalid_response.
         """
@@ -130,9 +130,13 @@ class LLMConnector(ABC):
             ) from error
         # 2.
         if response.is_error:
-            raise _http_error(response)
+            raise self._error_for(response)
         # 3.
         return _json_object(response)
+
+    def _error_for(self, response: httpx.Response) -> ConnectorError:
+        """Map an HTTP error answer to a ConnectorError; providers may refine it."""
+        return _http_error(response)
 
 
 def _http_error(response: httpx.Response) -> ConnectorError:

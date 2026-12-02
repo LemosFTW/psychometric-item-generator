@@ -3,6 +3,7 @@
 from collections.abc import Sequence
 
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 from app.models import Construct, Item, ItemStatus
 from app.repositories.base import Repository
@@ -35,8 +36,13 @@ class ItemRepository(Repository[Item]):
         construct_id: int | None = None,
         batch_id: int | None = None,
     ) -> Sequence[Item]:
-        """Return the items of a scale, grouped by construct; each filter is optional."""
+        """Return the items of a scale, grouped by construct; each filter is optional.
+
+        The origin batch and the original of a duplicate come in the same round trip, since
+        the list shows the batch's response format and the original's code for every item.
+        """
         query = select(Item).join(Construct, Item.construct_id == Construct.id)
+        query = query.options(selectinload(Item.batch), selectinload(Item.duplicate_of))
         query = query.where(Construct.scale_id == scale_id)
         if status is not None:
             query = query.where(Item.status == status)
