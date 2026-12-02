@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { PageHeader } from "../../components/PageHeader";
 import { EmptyNotice, ErrorNotice, LoadingNotice } from "../../components/QueryNotice";
 import { useScales } from "../../hooks/useScales";
+import { languageLabel } from "../../i18n/languages";
 
 /** Escalas: the scales being built (Tarefa 4). */
 export function ScalesPage() {
@@ -35,7 +36,7 @@ export function ScalesPage() {
               <Link className="record-title" to={`/escalas/${scale.id}`}>
                 {scale.name}
               </Link>
-              <p className="record-meta">Itens em {scale.item_language}</p>
+              <p className="record-meta">Itens em {languageLabel(scale.item_language)}</p>
               {scale.description && <p className="page-lead">{scale.description}</p>}
             </li>
           ))}

@@ -40,6 +40,43 @@ describe("scale screens", () => {
     });
   });
 
+  test("given the new scale form, when choosing Outro as language, then the typed code is sent", async () => {
+    // Given
+    let sent: unknown;
+    server.use(
+      http.post("/api/scales", async ({ request }) => {
+        sent = await request.json();
+        return HttpResponse.json(aScale({ id: 1, name: "Escala A" }), { status: 201 });
+      }),
+    );
+    serveScale();
+    const { user } = renderApp("/escalas/nova");
+    await user.type(screen.getByLabelText("Nome"), "Escala A");
+
+    // When
+    await user.selectOptions(screen.getByLabelText("Idioma dos itens"), "Outro");
+    await user.type(screen.getByLabelText("Código do idioma"), "ca");
+    await user.click(screen.getByRole("button", { name: "Salvar escala" }));
+
+    // Then
+    await screen.findByRole("heading", { level: 1, name: "Escala A" });
+    expect(sent).toMatchObject({ item_language: "ca" });
+  });
+
+  test("given a scale in a language outside the list, when editing it, then Outro opens with its code", async () => {
+    // Given
+    server.use(
+      http.get("/api/scales/1", () => HttpResponse.json(aScale({ id: 1, item_language: "ja" }))),
+    );
+
+    // When
+    renderApp("/escalas/1/editar");
+
+    // Then
+    expect(await screen.findByLabelText("Código do idioma")).toHaveValue("ja");
+    expect(screen.getByLabelText("Idioma dos itens")).toHaveDisplayValue("Outro");
+  });
+
   test("given a scale, when deleting it, then the user confirms first and returns to the list", async () => {
     // Given
     let deleted = false;

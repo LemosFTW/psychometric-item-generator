@@ -4,6 +4,9 @@ import { Link } from "react-router-dom";
 import type { Scale, ScaleInput } from "../../api/types";
 import { Field } from "../../components/Field";
 import { ErrorNotice } from "../../components/QueryNotice";
+import { ITEM_LANGUAGES, isListedLanguage } from "../../i18n/languages";
+
+const OTHER = "outro";
 
 interface ScaleFormProps {
   initial?: Scale;
@@ -27,6 +30,8 @@ export function ScaleForm({
   const [description, setDescription] = useState(initial?.description ?? "");
   const [objective, setObjective] = useState(initial?.objective ?? "");
   const [language, setLanguage] = useState(initial?.item_language ?? "pt-BR");
+  // A scale saved with a code outside the list opens with "Outro" and that code typed.
+  const [otherLanguage, setOtherLanguage] = useState(!isListedLanguage(language));
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -67,27 +72,41 @@ export function ScaleForm({
           />
         )}
       </Field>
-      <Field
-        label="Idioma dos itens"
-        hint="Os itens são gerados neste idioma, por exemplo pt-BR, en ou es."
-      >
+      <Field label="Idioma dos itens" hint="Os itens são gerados neste idioma.">
         {({ inputId, hintId }) => (
-          <input
+          <select
             id={inputId}
             aria-describedby={hintId}
-            value={language}
-            onChange={(event) => setLanguage(event.target.value)}
-            required
-            maxLength={50}
-            list="item-languages"
-          />
+            value={otherLanguage ? OTHER : language}
+            onChange={(event) => {
+              const choice = event.target.value;
+              setOtherLanguage(choice === OTHER);
+              setLanguage(choice === OTHER ? "" : choice);
+            }}
+          >
+            {ITEM_LANGUAGES.map((option) => (
+              <option key={option.code} value={option.code}>
+                {option.label}
+              </option>
+            ))}
+            <option value={OTHER}>Outro</option>
+          </select>
         )}
       </Field>
-      <datalist id="item-languages">
-        <option value="pt-BR" />
-        <option value="en" />
-        <option value="es" />
-      </datalist>
+      {otherLanguage && (
+        <Field label="Código do idioma" hint="Por exemplo: ca para catalão, ja para japonês.">
+          {({ inputId, hintId }) => (
+            <input
+              id={inputId}
+              aria-describedby={hintId}
+              value={language}
+              onChange={(event) => setLanguage(event.target.value)}
+              required
+              maxLength={50}
+            />
+          )}
+        </Field>
+      )}
       <div className="actions">
         <button type="submit" className="button button-primary" disabled={busy}>
           {submitLabel}

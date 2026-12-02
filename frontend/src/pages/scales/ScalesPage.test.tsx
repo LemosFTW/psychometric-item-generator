@@ -26,7 +26,7 @@ describe("ScalesPage", () => {
     expect(rows).toHaveLength(2);
     expect(rows[0]).toHaveTextContent("Autoeficácia docente");
     expect(rows[0]).toHaveTextContent("Escala de exemplo.");
-    expect(rows[1]).toHaveTextContent("Itens em en");
+    expect(rows[1]).toHaveTextContent("Itens em Inglês");
   });
 
   test("given no scales, when opening Escalas, then the page says what to do first", async () => {

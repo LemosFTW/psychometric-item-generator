@@ -9,6 +9,7 @@ import { useDeleteScale, useScale } from "../../hooks/useScales";
 import { useNumberParam } from "../../lib/useNumberParam";
 import { ExportDialog } from "./ExportDialog";
 import { Breadcrumbs } from "../../components/Breadcrumbs";
+import { languageLabel } from "../../i18n/languages";
 
 /** Página da escala: its data, its actions and the tabs Construtos and Itens. */
 export function ScalePage() {
@@ -35,7 +36,7 @@ export function ScalePage() {
         lead={
           <>
             {scale.data.objective && <p>{scale.data.objective}</p>}
-            <p className="record-meta">Itens em {scale.data.item_language}</p>
+            <p className="record-meta">Itens em {languageLabel(scale.data.item_language)}</p>
           </>
         }
         actions={
