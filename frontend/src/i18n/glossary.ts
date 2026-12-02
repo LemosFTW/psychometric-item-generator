@@ -1,14 +1,16 @@
 /**
- * The concepts the interface relies on, defined once: the Guia page lists them all and
- * each <Term> shows one next to where it is used.
+ * The concepts the interface relies on, defined once per language: the Guia page lists
+ * them all and each <Term> shows one next to where it is used.
  */
+import type { Locale } from "./locale";
+
 export interface GlossaryEntry {
   term: string;
   definition: string;
   example?: string;
 }
 
-export const GLOSSARY = {
+const PT = {
   escala: {
     term: "Escala",
     definition:
@@ -87,6 +89,93 @@ export const GLOSSARY = {
     definition:
       "Etapa seguinte, feita fora do programa: especialistas no tema avaliam se cada item aprovado representa bem o construto (validade de conteúdo). A exportação em XLSX ou CSV serve para preparar esse material.",
   },
-} as const satisfies Record<string, GlossaryEntry>;
+} satisfies Record<string, GlossaryEntry>;
 
-export type TermId = keyof typeof GLOSSARY;
+export type TermId = keyof typeof PT;
+
+const EN: Record<TermId, GlossaryEntry> = {
+  escala: {
+    term: "Scale",
+    definition:
+      "An instrument made of a set of items that, answered together, measure one or more psychological characteristics that cannot be observed directly. Here, the scale gathers the constructs and the items generated for them.",
+    example: "A scale of teacher self-efficacy in hybrid teaching.",
+  },
+  construto: {
+    term: "Construct",
+    definition:
+      "The psychological characteristic the scale aims to measure, which cannot be observed directly, only through the answers to the items. A scale can measure one or several constructs, also called dimensions or factors.",
+    example: "Anxiety, motivation, self-efficacy for lesson planning.",
+  },
+  definicao: {
+    term: "Construct definition",
+    definition:
+      "The theoretical description of what the construct is, and what it is not, grounded in the literature. It is the main information sent to the model: the more precise it is, the more the items stay within the construct. Without a definition, the construct cannot get batches.",
+  },
+  sigla: {
+    term: "Acronym",
+    definition:
+      "The construct's abbreviation, used to number the items. Once the construct has batches, the acronym no longer changes, so the codes stay valid.",
+    example: "Acronym PL gives the codes PL01, PL02, PL03…",
+  },
+  exemplos: {
+    term: "Reference examples",
+    definition:
+      "Items from published scales, or model sentences, that show the model the expected tone, length and style. They are inspiration: the model must not copy them.",
+  },
+  referente: {
+    term: "Referent",
+    definition:
+      "Who the items refer to: the respondents themselves (individual), the group they belong to, or the organization.",
+    example: "Individual: “I can plan…”. Group: “Our team can plan…”.",
+  },
+  item: {
+    term: "Item",
+    definition:
+      "Each statement the respondent reacts to, for example by agreeing or disagreeing. The items generated here are drafts: they still go through your review, the expert panel and the psychometric analyses.",
+    example: "“I can plan a hybrid lesson.”",
+  },
+  invertido: {
+    term: "Reversed item",
+    definition:
+      "An item written in the opposite direction of the construct: agreeing with it indicates less of the construct, and its score is reversed in the analysis. A few reversed items help to spot people who answer on autopilot, agreeing with everything.",
+    example: "Self-efficacy construct: “I find it hard to plan hybrid lessons.”",
+  },
+  formato: {
+    term: "Response format",
+    definition:
+      "How the respondent answers the items. The program writes the items as neutral statements that fit any format; you choose the format when you build the questionnaire.",
+    example:
+      "Agreement Likert (from “Strongly disagree” to “Strongly agree”), frequency (from “Never” to “Always”).",
+  },
+  lote: {
+    term: "Batch",
+    definition:
+      "Each generation request made to the model for a construct. The batch keeps the model, the parameters, the prompt sent and the answer, so you can compare batches and know where each item came from.",
+  },
+  conector: {
+    term: "Connector",
+    definition:
+      "The link between the program and a language model: from a commercial provider (Google Gemini, OpenAI, Anthropic) or running on your computer (Ollama, LM Studio). It keeps the address, the model and the API key.",
+  },
+  revisao: {
+    term: "Review",
+    definition:
+      "Your decision about each item: pending (not assessed yet), approved (goes on to the expert panel) or discarded (kept, but left out of the approved export).",
+  },
+  duplicado: {
+    term: "Duplicate item",
+    definition:
+      "An item that repeats the content of another, even in other words. Marking it records which one is the original; afterwards, the duplicate is usually discarded.",
+  },
+  painel: {
+    term: "Expert panel",
+    definition:
+      "The next step, done outside the program: experts in the field assess whether each approved item represents the construct well (content validity). The XLSX or CSV export prepares that material.",
+  },
+};
+
+/** The glossary in each interface language. */
+export const GLOSSARY: Record<Locale, Record<TermId, GlossaryEntry>> = { pt: PT, en: EN };
+
+/** Every concept, in the order the Guia lists them. */
+export const TERM_IDS = Object.keys(PT) as TermId[];

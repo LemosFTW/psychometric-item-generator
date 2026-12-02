@@ -1,11 +1,14 @@
-/** Provider names as the manual writes them (Tarefa 3); the API sends English names. */
-const PROVIDER_LABELS: Readonly<Record<string, string>> = {
-  openai_compatible: "Compatível com OpenAI",
+import type { Messages } from "./messages";
+
+/** Provider names that are the same in every language. */
+const BRAND_NAMES: Readonly<Record<string, string>> = {
   anthropic: "Anthropic",
   gemini: "Google Gemini",
 };
 
-/** Portuguese name of a provider type; a new provider shows the server's own name. */
-export function providerLabel(providerType: string, serverName?: string): string {
-  return PROVIDER_LABELS[providerType] ?? serverName ?? providerType;
+/** Name of a provider type; a new provider shows the server's own name. */
+export function providerLabel(providerType: string, t: Messages, serverName?: string): string {
+  return (
+    t.connectors.providers[providerType] ?? BRAND_NAMES[providerType] ?? serverName ?? providerType
+  );
 }

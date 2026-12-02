@@ -8,11 +8,15 @@ import { createBrowserRouter, RouterProvider } from "react-router-dom";
 
 import { createQueryClient } from "./app/queryClient";
 import { routes } from "./app/routes";
+import { currentLocale, htmlLang } from "./i18n/locale";
 
 const root = document.getElementById("root");
 if (!root) {
   throw new Error("Element #root is missing from index.html");
 }
+
+// The page starts in the language chosen last time in this browser.
+document.documentElement.lang = htmlLang(currentLocale());
 
 createRoot(root).render(
   <StrictMode>

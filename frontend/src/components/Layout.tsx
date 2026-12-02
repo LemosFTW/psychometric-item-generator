@@ -2,27 +2,38 @@ import { Link, NavLink, Outlet } from "react-router-dom";
 
 import { Bubble } from "./Bubble";
 import styles from "./Layout.module.css";
+import { htmlLang, LOCALES, type Locale, setLocale, useLocale } from "../i18n/locale";
+import { type Messages, useT } from "../i18n/messages";
 
-const SECTIONS = [
-  { to: "/", label: "Início", end: true },
-  { to: "/escalas", label: "Escalas" },
-  { to: "/conectores", label: "Conectores" },
-  { to: "/guia", label: "Guia" },
+/** The menu's sections; labels come from the messages. */
+const SECTIONS: { to: string; key: keyof Messages["common"]["nav"]; end?: boolean }[] = [
+  { to: "/", key: "home", end: true },
+  { to: "/escalas", key: "scales" },
+  { to: "/conectores", key: "connectors" },
+  { to: "/guia", key: "guide" },
 ];
 
-/** Page frame: side menu with the sections (Início, Escalas, Conectores, Guia) and the page content. */
+/** Each interface language, named in itself so anyone can find their own. */
+const LANGUAGE_NAMES: Record<Locale, string> = { pt: "Português", en: "English" };
+
+/**
+ * Page frame: side menu with the sections (Início, Escalas, Conectores, Guia), the
+ * interface language switch, and the page content.
+ */
 export function Layout() {
+  const t = useT();
+  const locale = useLocale();
   return (
     <div className={styles.shell}>
       <a className={styles.skipLink} href="#conteudo">
-        Pular para o conteúdo
+        {t.common.skipToContent}
       </a>
       <aside className={styles.sidebar}>
         <Link to="/" className={styles.brand}>
-          <span className={styles.brandName}>Gerador de itens</span>
-          <span className={styles.brandTagline}>para escalas psicométricas</span>
+          <span className={styles.brandName}>{t.common.appName}</span>
+          <span className={styles.brandTagline}>{t.common.appTagline}</span>
         </Link>
-        <nav className={styles.nav} aria-label="Menu principal">
+        <nav className={styles.nav} aria-label={t.common.mainMenu}>
           <ul>
             {SECTIONS.map((section) => (
               <li key={section.to}>
@@ -30,7 +41,7 @@ export function Layout() {
                   {({ isActive }) => (
                     <>
                       <Bubble mark={isActive ? "filled" : "empty"} />
-                      {section.label}
+                      {t.common.nav[section.key]}
                     </>
                   )}
                 </NavLink>
@@ -38,6 +49,20 @@ export function Layout() {
             ))}
           </ul>
         </nav>
+        <div className={styles.languages} role="group" aria-label={t.common.languageSwitch}>
+          {LOCALES.map((option) => (
+            <button
+              key={option}
+              type="button"
+              lang={htmlLang(option)}
+              className={styles.language}
+              aria-pressed={locale === option}
+              onClick={() => setLocale(option)}
+            >
+              {LANGUAGE_NAMES[option]}
+            </button>
+          ))}
+        </div>
       </aside>
       <main id="conteudo" className={styles.main} tabIndex={-1}>
         <Outlet />

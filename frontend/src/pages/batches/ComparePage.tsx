@@ -12,6 +12,7 @@ import { DECISIONS } from "../items/decisions";
 import { BatchParameters } from "./BatchParameters";
 import { Breadcrumbs } from "../../components/Breadcrumbs";
 import { useTrail } from "../../hooks/useTrail";
+import { useT } from "../../i18n/messages";
 
 type ComparedBatch = BatchComparison["first"];
 
@@ -43,6 +44,8 @@ export function ComparePage() {
   const [search] = useSearchParams();
   const first = Number(search.get("primeiro")) || null;
   const second = Number(search.get("segundo")) || null;
+  const t = useT();
+  const c = t.batches.comparison;
   const comparison = useComparison(scaleId, constructId, first, second);
   const trail = useTrail(scaleId, constructId);
   const update = useUpdateItem(scaleId);
@@ -105,11 +108,11 @@ export function ComparePage() {
   return (
     <section className="page" aria-labelledby="compare-title">
       <PageHeader
-        title="Comparar lotes"
+        title={c.title}
         titleId="compare-title"
         context={<Breadcrumbs crumbs={trail} />}
       />
-      {comparison.isPending && <LoadingNotice>Carregando lotes…</LoadingNotice>}
+      {comparison.isPending && <LoadingNotice>{t.batches.loadingList}</LoadingNotice>}
       {comparison.isError && <ErrorNotice error={comparison.error} />}
       {update.isError && <ErrorNotice error={update.error} />}
       {comparison.data && (
@@ -118,24 +121,20 @@ export function ComparePage() {
             {pairing ? (
               <>
                 <span>
-                  Escolha na outra coluna o item que <strong>{pairing.code}</strong> repete.
+                  {c.choose(pairing.code).before}
+                  <strong>{pairing.code}</strong>
+                  {c.choose(pairing.code).after}
                 </span>
                 <button
                   type="button"
                   className="button button-small"
                   onClick={() => setPairing(null)}
                 >
-                  Cancelar
+                  {t.common.cancel}
                 </button>
               </>
             ) : (
-              <span>
-                {pairCount === 0
-                  ? "Nenhum item marcado como duplicado entre os dois lotes."
-                  : pairCount === 1
-                    ? "1 item marcado como duplicado entre os dois lotes."
-                    : `${pairCount} itens marcados como duplicados entre os dois lotes.`}
-              </span>
+              <span>{c.pairs(pairCount)}</span>
             )}
           </div>
           <div className="comparison">
@@ -187,20 +186,21 @@ function ComparedColumn(props: {
   state: PairingState;
 }) {
   const { batch, other, state } = props;
+  const t = useT();
   // While pairing, this column offers originals only if the item being paired is in the other.
   const offersOriginals =
     state.pairing !== null && other.items.some((item) => item.id === state.pairing?.id);
   return (
     <section aria-labelledby={`batch-${batch.id}`}>
       <h2 id={`batch-${batch.id}`} className="page-section-title">
-        Lote {batch.id}
+        {t.batches.batch(batch.id)}
       </h2>
       <BatchParameters batch={batch} />
       <details>
-        <summary>Prompt enviado</summary>
+        <summary>{t.batches.page.prompt}</summary>
         <pre className="preformatted">{batch.prompt}</pre>
       </details>
-      <ol className="record-list" aria-label={`Itens do lote ${batch.id}`}>
+      <ol className="record-list" aria-label={`${t.batches.page.items} ${batch.id}`}>
         {batch.items.map((item) => (
           <ComparedItem
             key={item.id}
@@ -216,6 +216,7 @@ function ComparedColumn(props: {
 
 function ComparedItem(props: { item: Item; canBeOriginal: boolean; state: PairingState }) {
   const { item, canBeOriginal, state } = props;
+  const t = useT();
   const repeatedBy = state.repeatedBy.get(item.id) ?? [];
   const isPairing = state.pairing?.id === item.id;
   const open = state.openId === item.id && !state.pairing;
@@ -236,9 +237,11 @@ function ComparedItem(props: { item: Item; canBeOriginal: boolean; state: Pairin
           {(item.duplicate_of_code !== null || repeatedBy.length > 0) && (
             <p className="item-tags">
               {item.duplicate_of_code && (
-                <span data-tag="duplicate">Duplicado de {item.duplicate_of_code}</span>
+                <span data-tag="duplicate">{t.items.duplicateOf(item.duplicate_of_code)}</span>
               )}
-              {repeatedBy.length > 0 && <span>Repetido em {repeatedBy.join(", ")}</span>}
+              {repeatedBy.length > 0 && (
+                <span>{t.batches.comparison.repeatedIn(repeatedBy.join(", "))}</span>
+              )}
             </p>
           )}
           {canBeOriginal && state.pairing && (
@@ -251,7 +254,7 @@ function ComparedItem(props: { item: Item; canBeOriginal: boolean; state: Pairin
                   state.pairing && state.change(state.pairing, { duplicate_of_id: item.id })
                 }
               >
-                É o original de {state.pairing.code}
+                {t.batches.comparison.isOriginalOf(state.pairing.code)}
               </button>
             </div>
           )}
@@ -260,7 +263,7 @@ function ComparedItem(props: { item: Item; canBeOriginal: boolean; state: Pairin
               id={panelId}
               className="item-actions"
               role="group"
-              aria-label={`Ações do item ${item.code}`}
+              aria-label={t.items.actions(item.code)}
             >
               <div className="decisions">
                 {DECISIONS.filter((decision) => decision.status !== item.status).map((decision) => (
@@ -271,7 +274,7 @@ function ComparedItem(props: { item: Item; canBeOriginal: boolean; state: Pairin
                     disabled={state.busy}
                     onClick={() => state.change(item, { status: decision.status })}
                   >
-                    {decision.label}
+                    {t.items.decisions[decision.status]}
                   </button>
                 ))}
               </div>
@@ -281,7 +284,7 @@ function ComparedItem(props: { item: Item; canBeOriginal: boolean; state: Pairin
                   className="link-button"
                   onClick={() => state.startPairing(item)}
                 >
-                  Marcar como duplicado
+                  {t.items.markDuplicate}
                 </button>
               ) : (
                 <button
@@ -290,7 +293,7 @@ function ComparedItem(props: { item: Item; canBeOriginal: boolean; state: Pairin
                   disabled={state.busy}
                   onClick={() => state.change(item, { duplicate_of_id: null })}
                 >
-                  Desmarcar duplicado
+                  {t.items.unmarkDuplicate}
                 </button>
               )}
             </div>

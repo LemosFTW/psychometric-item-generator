@@ -4,7 +4,8 @@ import { Link } from "react-router-dom";
 import type { Scale, ScaleInput } from "../../api/types";
 import { Field } from "../../components/Field";
 import { ErrorNotice } from "../../components/QueryNotice";
-import { ITEM_LANGUAGES, isListedLanguage } from "../../i18n/languages";
+import { ITEM_LANGUAGE_CODES, isListedLanguage, languageLabel } from "../../i18n/languages";
+import { useT } from "../../i18n/messages";
 
 const OTHER = "outro";
 
@@ -26,6 +27,7 @@ export function ScaleForm({
   error,
   onSubmit,
 }: ScaleFormProps) {
+  const t = useT();
   const [name, setName] = useState(initial?.name ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [objective, setObjective] = useState(initial?.objective ?? "");
@@ -41,7 +43,7 @@ export function ScaleForm({
   return (
     <form className="form" onSubmit={submit}>
       {error !== null && <ErrorNotice error={error} />}
-      <Field label="Nome">
+      <Field label={t.scales.form.name}>
         {({ inputId }) => (
           <input
             id={inputId}
@@ -52,7 +54,7 @@ export function ScaleForm({
           />
         )}
       </Field>
-      <Field label="Descrição" hint="Opcional.">
+      <Field label={t.scales.form.description} hint={t.scales.form.descriptionHint}>
         {({ inputId, hintId }) => (
           <textarea
             id={inputId}
@@ -62,7 +64,7 @@ export function ScaleForm({
           />
         )}
       </Field>
-      <Field label="Objetivo" hint="Opcional. O que a escala pretende medir e com quem.">
+      <Field label={t.scales.form.objective} hint={t.scales.form.objectiveHint}>
         {({ inputId, hintId }) => (
           <textarea
             id={inputId}
@@ -72,7 +74,7 @@ export function ScaleForm({
           />
         )}
       </Field>
-      <Field label="Idioma dos itens" hint="Os itens são gerados neste idioma.">
+      <Field label={t.scales.form.language} hint={t.scales.form.languageHint}>
         {({ inputId, hintId }) => (
           <select
             id={inputId}
@@ -84,17 +86,17 @@ export function ScaleForm({
               setLanguage(choice === OTHER ? "" : choice);
             }}
           >
-            {ITEM_LANGUAGES.map((option) => (
-              <option key={option.code} value={option.code}>
-                {option.label}
+            {ITEM_LANGUAGE_CODES.map((code) => (
+              <option key={code} value={code}>
+                {languageLabel(code, t)}
               </option>
             ))}
-            <option value={OTHER}>Outro</option>
+            <option value={OTHER}>{t.scales.form.otherLanguage}</option>
           </select>
         )}
       </Field>
       {otherLanguage && (
-        <Field label="Código do idioma" hint="Por exemplo: ca para catalão, ja para japonês.">
+        <Field label={t.scales.form.languageCode} hint={t.scales.form.languageCodeHint}>
           {({ inputId, hintId }) => (
             <input
               id={inputId}
@@ -112,7 +114,7 @@ export function ScaleForm({
           {submitLabel}
         </button>
         <Link className="button" to={cancelTo}>
-          Cancelar
+          {t.common.cancel}
         </Link>
       </div>
     </form>

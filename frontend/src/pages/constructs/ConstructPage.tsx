@@ -9,12 +9,15 @@ import { useConstruct, useDeleteConstruct } from "../../hooks/useConstructs";
 import { useNumberParam } from "../../lib/useNumberParam";
 import { Breadcrumbs } from "../../components/Breadcrumbs";
 import { useTrail } from "../../hooks/useTrail";
+import { useT } from "../../i18n/messages";
 
 /** Página do construto: its actions and the tabs Lotes and Definição. */
 export function ConstructPage() {
   const scaleId = useNumberParam("scaleId");
   const constructId = useNumberParam("constructId");
   const navigate = useNavigate();
+  const t = useT();
+  const c = t.constructs;
   const trail = useTrail(scaleId);
   const construct = useConstruct(scaleId, constructId);
   const remove = useDeleteConstruct(scaleId);
@@ -22,7 +25,7 @@ export function ConstructPage() {
   const basePath = `/escalas/${scaleId}/construtos/${constructId}`;
 
   if (construct.isPending) {
-    return <LoadingNotice>Carregando construto…</LoadingNotice>;
+    return <LoadingNotice>{c.loading}</LoadingNotice>;
   }
   if (construct.isError) {
     return <ErrorNotice error={construct.error} />;
@@ -39,7 +42,7 @@ export function ConstructPage() {
           <>
             {acceptsBatches ? (
               <Link className="button button-primary" to={`${basePath}/gerar`}>
-                Gerar itens
+                {c.generateItems}
               </Link>
             ) : (
               <button
@@ -48,43 +51,42 @@ export function ConstructPage() {
                 disabled
                 aria-describedby="no-definition"
               >
-                Gerar itens
+                {c.generateItems}
               </button>
             )}
             <Link className="button" to={`${basePath}/editar`}>
-              Editar construto
+              {c.editConstruct}
             </Link>
             <button
               type="button"
               className="button button-danger"
               onClick={() => setConfirmingDelete(true)}
             >
-              Excluir construto
+              {c.deleteConstruct}
             </button>
           </>
         }
         lead={
           !acceptsBatches && (
             <p id="no-definition" className="warning-text">
-              Este construto ainda não tem definição. Edite o construto e preencha a definição para
-              poder gerar itens.
+              {c.noDefinitionLead}
             </p>
           )
         }
       />
       <TabNav
-        label="Seções do construto"
+        label={c.sections}
         tabs={[
-          { to: basePath, label: "Lotes", end: true },
-          { to: `${basePath}/definicao`, label: "Definição" },
+          { to: basePath, label: c.tabBatches, end: true },
+          { to: `${basePath}/definicao`, label: c.tabDefinition },
         ]}
       />
       <Outlet />
 
       <ConfirmDialog
         open={confirmingDelete}
-        title="Excluir este construto?"
-        confirmLabel="Excluir construto"
+        title={c.deleteTitle}
+        confirmLabel={c.deleteConstruct}
         danger
         busy={remove.isPending}
         onCancel={() => setConfirmingDelete(false)}
@@ -94,10 +96,7 @@ export function ConstructPage() {
           })
         }
       >
-        <p>
-          Todos os lotes e itens de “{name}” também serão excluídos. Se quiser guardar os itens,
-          exporte-os antes.
-        </p>
+        <p>{c.deleteText(name)}</p>
         {remove.isError && <ErrorNotice error={remove.error} />}
       </ConfirmDialog>
     </section>

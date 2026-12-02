@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { exportUrl } from "../../api/exports";
 import type { ExportFormat, ExportScope } from "../../api/types";
+import { useT } from "../../i18n/messages";
 
 interface ExportDialogProps {
   scaleId: number;
@@ -14,6 +15,8 @@ interface ExportDialogProps {
  * is a plain link to the API, so the browser saves the file with the server's file name.
  */
 export function ExportDialog({ scaleId, open, onClose }: ExportDialogProps) {
+  const t = useT();
+  const e = t.scales.exportDialog;
   const dialog = useRef<HTMLDialogElement>(null);
   const [scope, setScope] = useState<ExportScope>("approved");
   const [format, setFormat] = useState<ExportFormat>("xlsx");
@@ -29,11 +32,11 @@ export function ExportDialog({ scaleId, open, onClose }: ExportDialogProps) {
   return (
     <dialog ref={dialog} className="dialog" aria-labelledby="export-title" onCancel={onClose}>
       <h2 id="export-title" className="dialog-title">
-        Exportar itens
+        {e.title}
       </h2>
       <div className="dialog-body form">
         <fieldset>
-          <legend>Conteúdo</legend>
+          <legend>{e.content}</legend>
           <label className="choice">
             <input
               type="radio"
@@ -41,7 +44,7 @@ export function ExportDialog({ scaleId, open, onClose }: ExportDialogProps) {
               checked={scope === "approved"}
               onChange={() => setScope("approved")}
             />
-            Apenas aprovados
+            {e.approvedOnly}
           </label>
           <label className="choice">
             <input
@@ -50,11 +53,11 @@ export function ExportDialog({ scaleId, open, onClose }: ExportDialogProps) {
               checked={scope === "all"}
               onChange={() => setScope("all")}
             />
-            Todos, com a situação de cada item
+            {e.allWithStatus}
           </label>
         </fieldset>
         <fieldset>
-          <legend>Formato do arquivo</legend>
+          <legend>{e.fileFormat}</legend>
           <label className="choice">
             <input
               type="radio"
@@ -62,7 +65,7 @@ export function ExportDialog({ scaleId, open, onClose }: ExportDialogProps) {
               checked={format === "xlsx"}
               onChange={() => setFormat("xlsx")}
             />
-            XLSX, para abrir numa planilha
+            {e.xlsx}
           </label>
           <label className="choice">
             <input
@@ -71,20 +74,17 @@ export function ExportDialog({ scaleId, open, onClose }: ExportDialogProps) {
               checked={format === "csv"}
               onChange={() => setFormat("csv")}
             />
-            CSV, para R, Python ou ferramentas de formulário
+            {e.csv}
           </label>
         </fieldset>
-        <p className="field-hint">
-          O arquivo traz código, construto, texto, invertido e lote de origem de cada item. Chaves
-          de API e prompts não fazem parte da exportação.
-        </p>
+        <p className="field-hint">{e.columns}</p>
       </div>
       <div className="actions">
         <a className="button button-primary" href={exportUrl(scaleId, format, scope)} download>
-          Baixar
+          {e.download}
         </a>
         <button type="button" className="button" onClick={onClose}>
-          Fechar
+          {e.close}
         </button>
       </div>
     </dialog>

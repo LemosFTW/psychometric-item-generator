@@ -10,18 +10,20 @@ import { useNumberParam } from "../../lib/useNumberParam";
 import { ExportDialog } from "./ExportDialog";
 import { Breadcrumbs } from "../../components/Breadcrumbs";
 import { languageLabel } from "../../i18n/languages";
+import { useT } from "../../i18n/messages";
 
 /** Página da escala: its data, its actions and the tabs Construtos and Itens. */
 export function ScalePage() {
   const scaleId = useNumberParam("scaleId");
   const navigate = useNavigate();
+  const t = useT();
   const scale = useScale(scaleId);
   const remove = useDeleteScale();
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [exporting, setExporting] = useState(false);
 
   if (scale.isPending) {
-    return <LoadingNotice>Carregando escala…</LoadingNotice>;
+    return <LoadingNotice>{t.scales.loading}</LoadingNotice>;
   }
   if (scale.isError) {
     return <ErrorNotice error={scale.error} />;
@@ -32,36 +34,38 @@ export function ScalePage() {
       <PageHeader
         title={scale.data.name}
         titleId="scale-title"
-        context={<Breadcrumbs crumbs={[{ to: "/escalas", label: "Escalas" }]} />}
+        context={<Breadcrumbs crumbs={[{ to: "/escalas", label: t.common.nav.scales }]} />}
         lead={
           <>
             {scale.data.objective && <p>{scale.data.objective}</p>}
-            <p className="record-meta">Itens em {languageLabel(scale.data.item_language)}</p>
+            <p className="record-meta">
+              {t.scales.itemsIn(languageLabel(scale.data.item_language, t))}
+            </p>
           </>
         }
         actions={
           <>
             <button type="button" className="button" onClick={() => setExporting(true)}>
-              Exportar
+              {t.scales.export}
             </button>
             <Link className="button" to={`/escalas/${scaleId}/editar`}>
-              Editar escala
+              {t.scales.editScale}
             </Link>
             <button
               type="button"
               className="button button-danger"
               onClick={() => setConfirmingDelete(true)}
             >
-              Excluir escala
+              {t.scales.deleteScale}
             </button>
           </>
         }
       />
       <TabNav
-        label="Seções da escala"
+        label={t.scales.sections}
         tabs={[
-          { to: `/escalas/${scaleId}`, label: "Construtos", end: true },
-          { to: `/escalas/${scaleId}/itens`, label: "Itens" },
+          { to: `/escalas/${scaleId}`, label: t.scales.tabConstructs, end: true },
+          { to: `/escalas/${scaleId}/itens`, label: t.scales.tabItems },
         ]}
       />
       <Outlet />
@@ -69,8 +73,8 @@ export function ScalePage() {
       <ExportDialog scaleId={scaleId} open={exporting} onClose={() => setExporting(false)} />
       <ConfirmDialog
         open={confirmingDelete}
-        title="Excluir esta escala?"
-        confirmLabel="Excluir escala"
+        title={t.scales.deleteTitle}
+        confirmLabel={t.scales.deleteScale}
         danger
         busy={remove.isPending}
         onCancel={() => setConfirmingDelete(false)}
@@ -78,10 +82,7 @@ export function ScalePage() {
           remove.mutate(scaleId, { onSuccess: () => void navigate("/escalas", { replace: true }) })
         }
       >
-        <p>
-          Todos os construtos, lotes e itens de “{scale.data.name}” também serão excluídos. Se
-          quiser guardar os itens, exporte-os antes.
-        </p>
+        <p>{t.scales.deleteText(scale.data.name)}</p>
         {remove.isError && <ErrorNotice error={remove.error} />}
       </ConfirmDialog>
     </section>

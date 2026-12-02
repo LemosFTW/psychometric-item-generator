@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 
 import { Bubble } from "../../components/Bubble";
+import { useT } from "../../i18n/messages";
 
 interface GettingStartedProps {
   hasConnector: boolean;
@@ -12,27 +13,28 @@ interface GettingStartedProps {
  * while the program is empty. Each step is a bubble, filled once it is done.
  */
 export function GettingStarted({ hasConnector, hasScale }: GettingStartedProps) {
+  const g = useT().scales.gettingStarted;
   const steps = [
     {
       done: hasConnector,
-      text: "Cadastre um conector, a ligação com o modelo de linguagem que vai escrever os itens.",
-      link: { to: "/conectores/novo", label: "Novo conector" },
+      text: g.connector,
+      link: { to: "/conectores/novo", label: g.newConnector },
     },
     {
       done: hasScale,
-      text: "Crie uma escala e, dentro dela, os construtos que ela mede, com suas definições.",
-      link: { to: "/escalas/nova", label: "Nova escala" },
+      text: g.scale,
+      link: { to: "/escalas/nova", label: g.newScale },
     },
     {
       done: false,
-      text: "Na página de cada construto, gere lotes de itens e depois revise-os na aba Itens.",
+      text: g.generate,
     },
   ];
 
   return (
     <section className="getting-started" aria-labelledby="getting-started-title">
       <h2 id="getting-started-title" className="page-section-title">
-        Primeiros passos
+        {g.title}
       </h2>
       <ol>
         {steps.map((step) => (
@@ -40,7 +42,7 @@ export function GettingStarted({ hasConnector, hasScale }: GettingStartedProps) 
             <Bubble mark={step.done ? "filled" : "empty"} />
             <span>
               {step.text}
-              {step.done && <span className="visually-hidden"> (feito)</span>}
+              {step.done && <span className="visually-hidden">{g.done}</span>}
             </span>
             {!step.done && step.link && (
               <Link className="button button-small" to={step.link.to}>
@@ -51,8 +53,9 @@ export function GettingStarted({ hasConnector, hasScale }: GettingStartedProps) 
         ))}
       </ol>
       <p>
-        Primeira vez aqui? O <Link to="/guia">Guia</Link> explica o passo a passo e os conceitos
-        (construto, definição, item invertido…).
+        {g.guideBefore}
+        <Link to="/guia">{g.guideLink}</Link>
+        {g.guideAfter}
       </p>
     </section>
   );

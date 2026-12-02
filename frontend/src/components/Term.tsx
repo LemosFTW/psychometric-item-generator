@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { GLOSSARY, type TermId } from "../i18n/glossary";
+import { useLocale } from "../i18n/locale";
+import { useT } from "../i18n/messages";
 
 /**
  * A "?" button next to a concept that shows its definition from the glossary (toggletip).
@@ -9,7 +11,8 @@ import { GLOSSARY, type TermId } from "../i18n/glossary";
  * Esc or a click elsewhere closes it.
  */
 export function Term({ id }: { id: TermId }) {
-  const entry = GLOSSARY[id];
+  const t = useT();
+  const entry = GLOSSARY[useLocale()][id];
   const [open, setOpen] = useState(false);
   const wrapper = useRef<HTMLSpanElement>(null);
   const tipId = useId();
@@ -41,7 +44,7 @@ export function Term({ id }: { id: TermId }) {
       <button
         type="button"
         className="term-button"
-        aria-label={`O que é ${entry.term.toLowerCase()}?`}
+        aria-label={t.common.whatIs(entry.term)}
         aria-expanded={open}
         aria-controls={open ? tipId : undefined}
         onClick={() => setOpen((current) => !current)}
@@ -51,9 +54,13 @@ export function Term({ id }: { id: TermId }) {
       {open && (
         <span id={tipId} className="term-tip" role="note">
           <strong>{entry.term}.</strong> {entry.definition}
-          {"example" in entry && <span className="term-example">Exemplo: {entry.example}</span>}
+          {entry.example && (
+            <span className="term-example">
+              {t.common.example}: {entry.example}
+            </span>
+          )}
           <Link to={`/guia#${id}`} className="term-link">
-            Ver no guia
+            {t.common.seeInGuide}
           </Link>
         </span>
       )}

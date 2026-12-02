@@ -1,4 +1,5 @@
 import { useEffect, useId, useRef, useState } from "react";
+import { useT } from "../i18n/messages";
 
 interface Choice {
   value: number;
@@ -19,6 +20,7 @@ interface ChoiceDialogProps {
 /** Asks the user to pick one option from a list, then confirm (move, mark duplicate). */
 export function ChoiceDialog(props: ChoiceDialogProps) {
   const { open, title, label, choices, confirmLabel, emptyText, onConfirm, onCancel } = props;
+  const t = useT();
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const selectId = useId();
@@ -68,7 +70,7 @@ export function ChoiceDialog(props: ChoiceDialogProps) {
           {confirmLabel}
         </button>
         <button type="button" className="button" onClick={onCancel}>
-          Cancelar
+          {t.common.cancel}
         </button>
       </div>
     </dialog>

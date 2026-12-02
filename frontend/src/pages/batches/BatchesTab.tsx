@@ -7,6 +7,7 @@ import { formatDateTime } from "../../lib/format";
 import { useNumberParam } from "../../lib/useNumberParam";
 import { BatchOutcome } from "./BatchOutcome";
 import { Term } from "../../components/Term";
+import { useT } from "../../i18n/messages";
 
 /**
  * Aba Lotes: the generation history of the construct (RF09). Running batches turn into
@@ -17,6 +18,8 @@ export function BatchesTab() {
   const scaleId = useNumberParam("scaleId");
   const constructId = useNumberParam("constructId");
   const navigate = useNavigate();
+  const t = useT();
+  const b = t.batches;
   const batches = useBatches(scaleId, constructId);
   const [selected, setSelected] = useState<number[]>([]);
   const basePath = `/escalas/${scaleId}/construtos/${constructId}`;
@@ -35,17 +38,13 @@ export function BatchesTab() {
   }
 
   if (batches.isPending) {
-    return <LoadingNotice>Carregando lotes…</LoadingNotice>;
+    return <LoadingNotice>{b.loadingList}</LoadingNotice>;
   }
   if (batches.isError) {
     return <ErrorNotice error={batches.error} />;
   }
   if (batches.data.length === 0) {
-    return (
-      <EmptyNotice>
-        Nenhum lote ainda. Use Gerar itens para pedir o primeiro lote deste construto.
-      </EmptyNotice>
-    );
+    return <EmptyNotice>{b.emptyList}</EmptyNotice>;
   }
 
   return (
@@ -53,13 +52,13 @@ export function BatchesTab() {
       <div className="page-title-row">
         <div className="page-title-term">
           <h2 id="batches-title" className="page-section-title">
-            Lotes
+            {b.listTitle}
           </h2>
           <Term id="lote" />
         </div>
         <div className="actions">
           <span className="field-hint" id="compare-hint">
-            Marque dois lotes concluídos para comparar.
+            {b.compareHint}
           </span>
           <button
             type="button"
@@ -68,21 +67,21 @@ export function BatchesTab() {
             aria-describedby="compare-hint"
             onClick={compare}
           >
-            Comparar
+            {b.compare}
           </button>
         </div>
       </div>
-      <ul className="record-list" aria-label="Lotes do construto">
+      <ul className="record-list" aria-label={b.listLabel}>
         {batches.data.map((batch) => (
           <li key={batch.id}>
             <div className="page-title-row">
               <Link className="record-title" to={`${basePath}/lotes/${batch.id}`}>
-                Lote {batch.id}
+                {b.batch(batch.id)}
               </Link>
               <label className="choice">
                 <input
                   type="checkbox"
-                  aria-label={`Comparar lote ${batch.id}`}
+                  aria-label={b.compareBatch(batch.id)}
                   checked={selected.includes(batch.id)}
                   disabled={
                     batch.status !== "completed" ||
@@ -90,12 +89,15 @@ export function BatchesTab() {
                   }
                   onChange={() => toggle(batch.id)}
                 />
-                Comparar
+                {b.compare}
               </label>
             </div>
             <p className="record-meta">
-              {formatDateTime(batch.created_at)}, modelo {batch.model_used}, {batch.requested_count}{" "}
-              itens pedidos
+              {b.summary(
+                formatDateTime(batch.created_at, t.common.dateLocale),
+                batch.model_used,
+                batch.requested_count,
+              )}
             </p>
             <BatchOutcome batch={batch} />
           </li>

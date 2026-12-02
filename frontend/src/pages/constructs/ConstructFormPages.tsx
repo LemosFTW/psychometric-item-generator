@@ -5,18 +5,20 @@ import { ErrorNotice, LoadingNotice } from "../../components/QueryNotice";
 import { useConstruct, useCreateConstruct, useUpdateConstruct } from "../../hooks/useConstructs";
 import { useNumberParam } from "../../lib/useNumberParam";
 import { ConstructForm } from "./ConstructForm";
+import { useT } from "../../i18n/messages";
 
 /** Novo construto (Tarefa 4, steps 3 and 4). */
 export function ConstructCreatePage() {
   const scaleId = useNumberParam("scaleId");
   const navigate = useNavigate();
+  const t = useT();
   const create = useCreateConstruct(scaleId);
 
   return (
     <section className="page" aria-labelledby="construct-form-title">
-      <PageHeader title="Novo construto" titleId="construct-form-title" />
+      <PageHeader title={t.constructs.newConstruct} titleId="construct-form-title" />
       <ConstructForm
-        submitLabel="Salvar construto"
+        submitLabel={t.constructs.form.saveNew}
         cancelTo={`/escalas/${scaleId}`}
         busy={create.isPending}
         error={create.error}
@@ -33,19 +35,20 @@ export function ConstructEditPage() {
   const scaleId = useNumberParam("scaleId");
   const constructId = useNumberParam("constructId");
   const navigate = useNavigate();
+  const t = useT();
   const construct = useConstruct(scaleId, constructId);
   const update = useUpdateConstruct(scaleId, constructId);
   const constructPath = `/escalas/${scaleId}/construtos/${constructId}`;
 
   return (
     <section className="page" aria-labelledby="construct-form-title">
-      <PageHeader title="Editar construto" titleId="construct-form-title" />
-      {construct.isPending && <LoadingNotice>Carregando construto…</LoadingNotice>}
+      <PageHeader title={t.constructs.editConstruct} titleId="construct-form-title" />
+      {construct.isPending && <LoadingNotice>{t.constructs.loading}</LoadingNotice>}
       {construct.isError && <ErrorNotice error={construct.error} />}
       {construct.data && (
         <ConstructForm
           initial={construct.data}
-          submitLabel="Salvar alterações"
+          submitLabel={t.constructs.form.saveChanges}
           cancelTo={constructPath}
           busy={update.isPending}
           error={update.error}

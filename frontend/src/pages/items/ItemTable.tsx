@@ -3,7 +3,7 @@ import { useState, type ReactNode } from "react";
 import type { Construct, Item } from "../../api/types";
 import { Bubble } from "../../components/Bubble";
 import { ITEM_MARKS } from "../../components/itemMarks";
-import { ITEM_STATUS_LABELS } from "../../i18n/labels";
+import { type Messages, useT } from "../../i18n/messages";
 
 type Direction = "ascending" | "descending";
 
@@ -15,7 +15,7 @@ interface Column {
   render: (item: Item) => ReactNode;
 }
 
-const STATUS_ORDER = Object.keys(ITEM_STATUS_LABELS);
+const STATUS_ORDER = ["pending", "approved", "discarded"];
 
 const collator = new Intl.Collator("pt-BR", { numeric: true, sensitivity: "base" });
 
@@ -25,18 +25,19 @@ function compare(a: string | number, b: string | number): number {
     : collator.compare(String(a), String(b));
 }
 
-function columns(constructs: Construct[]): Column[] {
+function columns(constructs: Construct[], t: Messages): Column[] {
+  const labels = t.items.columns;
   const constructOf = (item: Item) => constructs.find((c) => c.id === item.construct_id);
   return [
     {
       key: "code",
-      label: "Código",
+      label: labels.code,
       sortValue: (item) => item.code,
       render: (item) => <span className="item-code">{item.code}</span>,
     },
     {
       key: "construct",
-      label: "Construto",
+      label: labels.construct,
       sortValue: (item) => constructOf(item)?.acronym ?? "",
       render: (item) => {
         const construct = constructOf(item);
@@ -45,39 +46,39 @@ function columns(constructs: Construct[]): Column[] {
     },
     {
       key: "text",
-      label: "Texto",
+      label: labels.text,
       sortValue: (item) => item.text,
       render: (item) => (
         <>
           {item.text}
-          {item.is_edited && <span className="item-table-note">editado</span>}
+          {item.is_edited && <span className="item-table-note">{t.items.edited}</span>}
         </>
       ),
     },
     {
       key: "reversed",
-      label: "Invertido",
+      label: labels.reversed,
       sortValue: (item) => (item.is_reversed ? 1 : 0),
-      render: (item) => (item.is_reversed ? "Sim" : "Não"),
+      render: (item) => (item.is_reversed ? t.common.yes : t.common.no),
     },
     {
       key: "batch",
-      label: "Lote",
+      label: labels.batch,
       sortValue: (item) => item.batch_id,
       render: (item) => item.batch_id,
     },
     {
       key: "status",
-      label: "Situação",
+      label: labels.status,
       sortValue: (item) => STATUS_ORDER.indexOf(item.status),
       render: (item) => (
         <>
           <span className="item-table-status">
             <Bubble mark={ITEM_MARKS[item.status]} />
-            {ITEM_STATUS_LABELS[item.status]}
+            {t.common.itemStatus[item.status]}
           </span>
           {item.duplicate_of_code && (
-            <span className="item-table-note">Duplicado de {item.duplicate_of_code}</span>
+            <span className="item-table-note">{t.items.duplicateOf(item.duplicate_of_code)}</span>
           )}
         </>
       ),
@@ -91,7 +92,8 @@ function columns(constructs: Construct[]): Column[] {
  */
 export function ItemTable({ items, constructs }: { items: Item[]; constructs: Construct[] }) {
   const [sort, setSort] = useState<{ key: string; direction: Direction } | null>(null);
-  const cols = columns(constructs);
+  const t = useT();
+  const cols = columns(constructs, t);
 
   /**
    * Steps:
@@ -119,7 +121,7 @@ export function ItemTable({ items, constructs }: { items: Item[]; constructs: Co
 
   return (
     <div className="item-table-wrapper">
-      <table className="item-table" aria-label="Itens da escala">
+      <table className="item-table" aria-label={t.items.listLabel}>
         <thead>
           <tr>
             {cols.map((col) => (

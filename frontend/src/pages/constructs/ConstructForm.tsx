@@ -4,9 +4,12 @@ import { Link } from "react-router-dom";
 import type { Construct, ConstructInput } from "../../api/types";
 import { Field } from "../../components/Field";
 import { ErrorNotice } from "../../components/QueryNotice";
-import { REFERENT_OPTIONS } from "../../i18n/labels";
+import { useT } from "../../i18n/messages";
 
 const OTHER = "outro";
+
+/** Who the items refer to (RF02); stored as these words, which the prompt receives. */
+const REFERENTS = ["indivíduo", "grupo", "organização"];
 
 interface ConstructFormProps {
   initial?: Construct;
@@ -20,8 +23,10 @@ interface ConstructFormProps {
 /** Name, acronym, definition, reference items and referent of a construct (RF02). */
 export function ConstructForm(props: ConstructFormProps) {
   const { initial, submitLabel, cancelTo, busy, error, onSubmit } = props;
+  const t = useT();
+  const f = t.constructs.form;
   const initialReferent = initial?.item_referent ?? "";
-  const knownReferent = REFERENT_OPTIONS.some((option) => option.value === initialReferent);
+  const knownReferent = REFERENTS.includes(initialReferent);
   const [name, setName] = useState(initial?.name ?? "");
   const [acronym, setAcronym] = useState(initial?.acronym ?? "");
   const [definition, setDefinition] = useState(initial?.definition ?? "");
@@ -62,7 +67,7 @@ export function ConstructForm(props: ConstructFormProps) {
     <form className="form" onSubmit={submit}>
       {error !== null && <ErrorNotice error={error} />}
       <div className="field-row">
-        <Field label="Nome">
+        <Field label={f.name}>
           {({ inputId }) => (
             <input
               id={inputId}
@@ -73,11 +78,7 @@ export function ConstructForm(props: ConstructFormProps) {
             />
           )}
         </Field>
-        <Field
-          label="Sigla"
-          term="sigla"
-          hint="Letras e números. Forma os códigos dos itens, como AE01."
-        >
+        <Field label={f.acronym} term="sigla" hint={f.acronymHint}>
           {({ inputId, hintId }) => (
             <input
               id={inputId}
@@ -91,11 +92,7 @@ export function ConstructForm(props: ConstructFormProps) {
           )}
         </Field>
       </div>
-      <Field
-        label="Definição"
-        term="definicao"
-        hint="Sem definição o construto é salvo, mas ainda não pode receber lotes."
-      >
+      <Field label={f.definition} term="definicao" hint={f.definitionHint}>
         {({ inputId, hintId }) => (
           <textarea
             id={inputId}
@@ -105,11 +102,7 @@ export function ConstructForm(props: ConstructFormProps) {
           />
         )}
       </Field>
-      <Field
-        label="Exemplos de referência"
-        term="exemplos"
-        hint="Opcional. Um por linha: itens de escalas publicadas ou frases-modelo que mostram o tom e o tamanho esperados."
-      >
+      <Field label={f.examples} term="exemplos" hint={f.examplesHint}>
         {({ inputId, hintId }) => (
           <textarea
             id={inputId}
@@ -120,7 +113,7 @@ export function ConstructForm(props: ConstructFormProps) {
         )}
       </Field>
       <div className="field-row">
-        <Field label="A quem os itens se referem" term="referente" hint="Opcional.">
+        <Field label={f.referent} term="referente" hint={f.referentHint}>
           {({ inputId, hintId }) => (
             <select
               id={inputId}
@@ -128,18 +121,18 @@ export function ConstructForm(props: ConstructFormProps) {
               value={referent}
               onChange={(event) => setReferent(event.target.value)}
             >
-              <option value="">Não informado</option>
-              {REFERENT_OPTIONS.map((option) => (
-                <option key={option.value} value={option.value}>
-                  {option.label}
+              <option value="">{f.notInformed}</option>
+              {REFERENTS.map((value) => (
+                <option key={value} value={value}>
+                  {t.common.referents[value] ?? value}
                 </option>
               ))}
-              <option value={OTHER}>Outro</option>
+              <option value={OTHER}>{f.other}</option>
             </select>
           )}
         </Field>
         {referent === OTHER && (
-          <Field label="Outro referente">
+          <Field label={f.otherReferent}>
             {({ inputId }) => (
               <input
                 id={inputId}
@@ -157,7 +150,7 @@ export function ConstructForm(props: ConstructFormProps) {
           {submitLabel}
         </button>
         <Link className="button" to={cancelTo}>
-          Cancelar
+          {t.common.cancel}
         </Link>
       </div>
     </form>

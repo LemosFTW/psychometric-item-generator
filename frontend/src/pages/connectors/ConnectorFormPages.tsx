@@ -10,22 +10,24 @@ import {
 } from "../../hooks/useConnectors";
 import { useNumberParam } from "../../lib/useNumberParam";
 import { ConnectorForm } from "./ConnectorForm";
+import { useT } from "../../i18n/messages";
 
 /** Novo conector (Tarefa 3). */
 export function ConnectorCreatePage() {
   const navigate = useNavigate();
   const providers = useProviders();
+  const t = useT();
   const create = useCreateConnector();
 
   return (
     <section className="page" aria-labelledby="connector-form-title">
-      <PageHeader title="Novo conector" titleId="connector-form-title" />
-      {providers.isPending && <LoadingNotice>Carregando provedores…</LoadingNotice>}
+      <PageHeader title={t.connectors.newConnector} titleId="connector-form-title" />
+      {providers.isPending && <LoadingNotice>{t.connectors.loadingProviders}</LoadingNotice>}
       {providers.isError && <ErrorNotice error={providers.error} />}
       {providers.data && (
         <ConnectorForm
           providers={providers.data}
-          submitLabel="Salvar conector"
+          submitLabel={t.connectors.form.saveNew}
           busy={create.isPending}
           error={create.error}
           onSubmit={(data) =>
@@ -43,20 +45,21 @@ export function ConnectorEditPage() {
   const navigate = useNavigate();
   const providers = useProviders();
   const connector = useConnector(connectorId);
+  const t = useT();
   const update = useUpdateConnector(connectorId);
   const loading = providers.isPending || connector.isPending;
 
   return (
     <section className="page" aria-labelledby="connector-form-title">
-      <PageHeader title="Editar conector" titleId="connector-form-title" />
-      {loading && <LoadingNotice>Carregando conector…</LoadingNotice>}
+      <PageHeader title={t.connectors.editConnector} titleId="connector-form-title" />
+      {loading && <LoadingNotice>{t.connectors.loading}</LoadingNotice>}
       {providers.isError && <ErrorNotice error={providers.error} />}
       {connector.isError && <ErrorNotice error={connector.error} />}
       {providers.data && connector.data && (
         <ConnectorForm
           providers={providers.data}
           initial={connector.data}
-          submitLabel="Salvar alterações"
+          submitLabel={t.connectors.form.saveChanges}
           busy={update.isPending}
           error={update.error}
           onSubmit={(data) =>

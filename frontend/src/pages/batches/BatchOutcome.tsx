@@ -1,7 +1,8 @@
 import type { BatchSummary } from "../../api/types";
 import { Bubble } from "../../components/Bubble";
 import { messageForCode } from "../../i18n/errorMessages";
-import { BATCH_STATUS_LABELS, shortfallMessage } from "../../i18n/labels";
+import { useLocale } from "../../i18n/locale";
+import { useT } from "../../i18n/messages";
 
 const MARK = { running: "empty", completed: "filled", failed: "struck" } as const;
 
@@ -11,17 +12,23 @@ const MARK = { running: "empty", completed: "filled", failed: "struck" } as cons
  * screen readers when it changes.
  */
 export function BatchOutcome({ batch }: { batch: BatchSummary }) {
+  const t = useT();
+  const locale = useLocale();
   const shortfall =
-    batch.status === "completed" ? shortfallMessage(batch.item_count, batch.requested_count) : null;
+    batch.status === "completed" && batch.item_count < batch.requested_count
+      ? t.batches.shortfall(batch.item_count, batch.requested_count)
+      : null;
   return (
     <div className="outcome">
       <p className="status-line" role="status">
         <Bubble mark={MARK[batch.status]} />
-        {BATCH_STATUS_LABELS[batch.status]}
-        {batch.status === "completed" && `, ${batch.item_count} itens`}
+        {t.common.batchStatus[batch.status]}
+        {batch.status === "completed" && t.batches.completedCount(batch.item_count)}
       </p>
       {batch.status === "failed" && (
-        <p className="warning-text">{messageForCode(batch.error_code ?? "unexpected_error")}</p>
+        <p className="warning-text">
+          {messageForCode(batch.error_code ?? "unexpected_error", locale)}
+        </p>
       )}
       {shortfall && <p className="warning-text">{shortfall}</p>}
     </div>

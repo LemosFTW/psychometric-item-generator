@@ -1,0 +1,67 @@
+/** Texts shared by every page: menu, dialogs, statuses, counts. */
+const pt = {
+  appName: "Gerador de itens",
+  appTagline: "para escalas psicométricas",
+  skipToContent: "Pular para o conteúdo",
+  mainMenu: "Menu principal",
+  nav: { home: "Início", scales: "Escalas", connectors: "Conectores", guide: "Guia" },
+  languageSwitch: "Idioma da interface",
+  breadcrumbs: "Caminho",
+  scaleFallback: "Escala",
+  constructFallback: "Construto",
+  cancel: "Cancelar",
+  itemCount: (count: number) => (count === 1 ? "1 item" : `${count} itens`),
+  all: "Todos",
+  allFeminine: "Todas",
+  yes: "Sim",
+  no: "Não",
+  filterByStatus: "Filtrar por situação",
+  itemStatus: { pending: "Pendente", approved: "Aprovado", discarded: "Descartado" },
+  batchStatus: { running: "Em andamento", completed: "Concluído", failed: "Falhou" },
+  referents: { indivíduo: "Indivíduo", grupo: "Grupo", organização: "Organização" } as Record<
+    string,
+    string
+  >,
+  whatIs: (term: string) => `O que é ${term.toLowerCase()}?`,
+  example: "Exemplo",
+  seeInGuide: "Ver no guia",
+  notFound: {
+    title: "Página não encontrada",
+    text: "O endereço não corresponde a nenhuma página.",
+    link: "Ir para Escalas",
+  },
+  dateLocale: "pt-BR",
+};
+
+const en: typeof pt = {
+  appName: "Item generator",
+  appTagline: "for psychometric scales",
+  skipToContent: "Skip to content",
+  mainMenu: "Main menu",
+  nav: { home: "Home", scales: "Scales", connectors: "Connectors", guide: "Guide" },
+  languageSwitch: "Interface language",
+  breadcrumbs: "Breadcrumb",
+  scaleFallback: "Scale",
+  constructFallback: "Construct",
+  cancel: "Cancel",
+  itemCount: (count: number) => (count === 1 ? "1 item" : `${count} items`),
+  all: "All",
+  allFeminine: "All",
+  yes: "Yes",
+  no: "No",
+  filterByStatus: "Filter by status",
+  itemStatus: { pending: "Pending", approved: "Approved", discarded: "Discarded" },
+  batchStatus: { running: "Running", completed: "Completed", failed: "Failed" },
+  referents: { indivíduo: "Individual", grupo: "Group", organização: "Organization" },
+  whatIs: (term: string) => `What is ${term.toLowerCase()}?`,
+  example: "Example",
+  seeInGuide: "See in the guide",
+  notFound: {
+    title: "Page not found",
+    text: "The address does not match any page.",
+    link: "Go to Scales",
+  },
+  dateLocale: "en-US",
+};
+
+export const common = { pt, en };

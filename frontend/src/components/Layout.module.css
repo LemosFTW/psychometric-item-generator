@@ -107,3 +107,31 @@
     padding: var(--space-8) var(--space-4);
   }
 }
+
+/* Interface language: two small toggles at the foot of the menu */
+.languages {
+  display: inline-flex;
+  justify-self: start;
+  border: 1.5px solid var(--color-form-ink);
+  border-radius: var(--radius);
+}
+
+.language {
+  padding: var(--space-1) var(--space-3);
+  border: none;
+  background: transparent;
+  color: var(--color-form-ink);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.language + .language {
+  border-left: 1.5px solid var(--color-form-ink);
+}
+
+.language[aria-pressed="true"] {
+  background: var(--color-form-ink);
+  color: var(--color-paper);
+}

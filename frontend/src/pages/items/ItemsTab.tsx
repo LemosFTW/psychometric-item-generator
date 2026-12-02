@@ -5,7 +5,6 @@ import { Field } from "../../components/Field";
 import { EmptyNotice, ErrorNotice, LoadingNotice } from "../../components/QueryNotice";
 import { useConstructs } from "../../hooks/useConstructs";
 import { useItems, useUpdateItem } from "../../hooks/useItems";
-import { ITEM_STATUS_LABELS } from "../../i18n/labels";
 import { useReturnTo } from "../../lib/returnTo";
 import { useNumberParam } from "../../lib/useNumberParam";
 import { ItemReviewRow } from "./ItemReviewRow";
@@ -13,8 +12,9 @@ import { ItemTable } from "./ItemTable";
 import { StatusSummary } from "../../components/StatusSummary";
 import { useReviewSelection } from "./useReviewSelection";
 import { Term } from "../../components/Term";
+import { useT } from "../../i18n/messages";
 
-const STATUSES = Object.keys(ITEM_STATUS_LABELS) as ItemStatus[];
+const STATUSES: ItemStatus[] = ["pending", "approved", "discarded"];
 
 /** Read a numeric filter from the address; empty or invalid means "all". */
 function numberFilter(value: string | null): number | undefined {
@@ -28,6 +28,8 @@ function numberFilter(value: string | null): number | undefined {
  * view live in the address, so a link such as "?lote=12" opens one batch's items.
  */
 export function ItemsTab() {
+  const t = useT();
+  const i = t.items;
   const scaleId = useNumberParam("scaleId");
   const [search, setSearch] = useSearchParams();
   const location = useLocation();
@@ -83,18 +85,18 @@ export function ItemsTab() {
       <div className="items-header">
         <div className="page-title-term">
           <h2 id="items-title" className="page-section-title">
-            Itens
+            {i.title}
           </h2>
           <Term id="revisao" />
         </div>
-        <div className="view-switch" role="group" aria-label="Visualização">
+        <div className="view-switch" role="group" aria-label={i.view}>
           <button
             type="button"
             className="view-switch-option"
             aria-pressed={!asTable}
             onClick={() => setFilter("visao", "")}
           >
-            Lista
+            {i.list}
           </button>
           <button
             type="button"
@@ -102,19 +104,19 @@ export function ItemsTab() {
             aria-pressed={asTable}
             onClick={() => setFilter("visao", "tabela")}
           >
-            Tabela
+            {i.table}
           </button>
         </div>
       </div>
-      <div className="filters" role="search" aria-label="Filtrar itens">
-        <Field label="Construto">
+      <div className="filters" role="search" aria-label={i.filters}>
+        <Field label={i.construct}>
           {({ inputId }) => (
             <select
               id={inputId}
               value={search.get("construto") ?? ""}
               onChange={(event) => setFilter("construto", event.target.value)}
             >
-              <option value="">Todos</option>
+              <option value="">{t.common.all}</option>
               {constructs.data?.map((construct) => (
                 <option key={construct.id} value={construct.id}>
                   {construct.acronym} – {construct.name}
@@ -123,17 +125,17 @@ export function ItemsTab() {
             </select>
           )}
         </Field>
-        <Field label="Lote">
+        <Field label={i.batch}>
           {({ inputId }) => (
             <select
               id={inputId}
               value={search.get("lote") ?? ""}
               onChange={(event) => setFilter("lote", event.target.value)}
             >
-              <option value="">Todos</option>
+              <option value="">{t.common.all}</option>
               {batchIds.map((batchId) => (
                 <option key={batchId} value={batchId}>
-                  Lote {batchId}
+                  {i.batchOption(batchId)}
                 </option>
               ))}
             </select>
@@ -142,13 +144,9 @@ export function ItemsTab() {
       </div>
 
       {update.isError && <ErrorNotice error={update.error} />}
-      {items.isPending && <LoadingNotice>Carregando itens…</LoadingNotice>}
+      {items.isPending && <LoadingNotice>{i.loading}</LoadingNotice>}
       {items.isError && <ErrorNotice error={items.error} />}
-      {items.data?.length === 0 && (
-        <EmptyNotice>
-          Nenhum item com estes filtros. Gere lotes nos construtos ou mude os filtros.
-        </EmptyNotice>
-      )}
+      {items.data?.length === 0 && <EmptyNotice>{i.emptyFilters}</EmptyNotice>}
       {items.data && items.data.length > 0 && (
         <>
           <StatusSummary
@@ -157,20 +155,20 @@ export function ItemsTab() {
             onSelect={(status) => setFilter("situacao", status ?? "")}
           />
           <p role="status" className="visually-hidden">
-            {shown.length === 1 ? "1 item" : `${shown.length} itens`}
+            {t.common.itemCount(shown.length)}
           </p>
           {shown.length === 0 ? (
-            <EmptyNotice>Nenhum item nesta situação.</EmptyNotice>
+            <EmptyNotice>{i.emptyStatus}</EmptyNotice>
           ) : asTable ? (
             <ItemTable items={shown} constructs={constructs.data ?? []} />
           ) : (
             <>
               <p className="record-meta review-hint">
-                Clique num item para ver as ações. Pelo teclado: <kbd>↑</kbd> <kbd>↓</kbd> para
-                andar entre os itens, <kbd>A</kbd> aprovar, <kbd>D</kbd> descartar, <kbd>P</kbd>{" "}
-                voltar para pendente, <kbd>E</kbd> editar e <kbd>Esc</kbd> fechar.
+                {i.hint.intro} <kbd>↑</kbd> <kbd>↓</kbd> {i.hint.move} <kbd>A</kbd> {i.hint.approve}{" "}
+                <kbd>D</kbd> {i.hint.discard} <kbd>P</kbd> {i.hint.pending} <kbd>E</kbd>{" "}
+                {i.hint.edit} <kbd>Esc</kbd> {i.hint.close}
               </p>
-              <ol className="record-list" aria-label="Itens da escala">
+              <ol className="record-list" aria-label={i.listLabel}>
                 {shown.map((item) => (
                   <ItemReviewRow
                     key={item.id}

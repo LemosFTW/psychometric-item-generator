@@ -4,10 +4,12 @@ import { EmptyNotice, ErrorNotice, LoadingNotice } from "../../components/QueryN
 import { useConstructs } from "../../hooks/useConstructs";
 import { useNumberParam } from "../../lib/useNumberParam";
 import { Term } from "../../components/Term";
+import { useT } from "../../i18n/messages";
 
 /** Aba Construtos da escala (Tarefa 4, steps 3 to 5). */
 export function ConstructsTab() {
   const scaleId = useNumberParam("scaleId");
+  const c = useT().constructs;
   const constructs = useConstructs(scaleId);
 
   return (
@@ -15,23 +17,19 @@ export function ConstructsTab() {
       <div className="page-title-row">
         <div className="page-title-term">
           <h2 id="constructs-title" className="page-section-title">
-            Construtos
+            {c.listTitle}
           </h2>
           <Term id="construto" />
         </div>
         <Link className="button button-primary" to={`/escalas/${scaleId}/construtos/novo`}>
-          Novo construto
+          {c.newConstruct}
         </Link>
       </div>
-      {constructs.isPending && <LoadingNotice>Carregando construtos…</LoadingNotice>}
+      {constructs.isPending && <LoadingNotice>{c.loadingList}</LoadingNotice>}
       {constructs.isError && <ErrorNotice error={constructs.error} />}
-      {constructs.data?.length === 0 && (
-        <EmptyNotice>
-          Nenhum construto ainda. Cadastre cada construto que a escala mede, com sua definição.
-        </EmptyNotice>
-      )}
+      {constructs.data?.length === 0 && <EmptyNotice>{c.emptyList}</EmptyNotice>}
       {constructs.data && constructs.data.length > 0 && (
-        <ul className="record-list" aria-label="Construtos da escala">
+        <ul className="record-list" aria-label={c.listLabel}>
           {constructs.data.map((construct) => (
             <li key={construct.id}>
               <Link className="record-title" to={`/escalas/${scaleId}/construtos/${construct.id}`}>
@@ -40,9 +38,7 @@ export function ConstructsTab() {
               {construct.accepts_batches ? (
                 <p className="page-lead">{construct.definition}</p>
               ) : (
-                <p className="warning-text">
-                  Sem definição: preencha a definição para poder gerar itens.
-                </p>
+                <p className="warning-text">{c.withoutDefinition}</p>
               )}
             </li>
           ))}

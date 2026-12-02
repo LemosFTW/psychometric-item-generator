@@ -1,14 +1,9 @@
 import type { Item, ItemStatus } from "../api/types";
-import { ITEM_STATUS_LABELS } from "../i18n/labels";
+import { useT } from "../i18n/messages";
 import { Bubble } from "./Bubble";
 import { ITEM_MARKS } from "./itemMarks";
 
-const STATUSES = Object.keys(ITEM_STATUS_LABELS) as ItemStatus[];
-
-/** "1 item" or "12 itens". */
-function itemCount(count: number): string {
-  return count === 1 ? "1 item" : `${count} itens`;
-}
+const STATUSES: ItemStatus[] = ["pending", "approved", "discarded"];
 
 interface StatusSummaryProps {
   items: Item[];
@@ -22,6 +17,7 @@ interface StatusSummaryProps {
  * legend of the bubbles. Given `onSelect`, it filters the list by status.
  */
 export function StatusSummary({ items, selected, onSelect }: StatusSummaryProps) {
+  const t = useT();
   const counts = STATUSES.map((status) => ({
     status,
     count: items.filter((item) => item.status === status).length,
@@ -30,11 +26,11 @@ export function StatusSummary({ items, selected, onSelect }: StatusSummaryProps)
   if (!onSelect) {
     return (
       <p className="status-summary">
-        <span className="status-summary-total">{itemCount(items.length)}</span>
+        <span className="status-summary-total">{t.common.itemCount(items.length)}</span>
         {counts.map(({ status, count }) => (
           <span key={status} className="status-summary-entry">
             <Bubble mark={ITEM_MARKS[status]} />
-            {ITEM_STATUS_LABELS[status]} {count}
+            {t.common.itemStatus[status]} {count}
           </span>
         ))}
       </p>
@@ -42,14 +38,14 @@ export function StatusSummary({ items, selected, onSelect }: StatusSummaryProps)
   }
 
   return (
-    <div className="status-summary" role="group" aria-label="Filtrar por situação">
+    <div className="status-summary" role="group" aria-label={t.common.filterByStatus}>
       <button
         type="button"
         className="status-summary-entry status-summary-total"
         aria-pressed={selected === undefined}
         onClick={() => onSelect(undefined)}
       >
-        Todos {items.length}
+        {t.common.all} {items.length}
       </button>
       {counts.map(({ status, count }) => (
         <button
@@ -60,7 +56,7 @@ export function StatusSummary({ items, selected, onSelect }: StatusSummaryProps)
           onClick={() => onSelect(selected === status ? undefined : status)}
         >
           <Bubble mark={ITEM_MARKS[status]} />
-          {ITEM_STATUS_LABELS[status]} {count}
+          {t.common.itemStatus[status]} {count}
         </button>
       ))}
     </div>

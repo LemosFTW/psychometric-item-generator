@@ -1,13 +1,16 @@
 import { ErrorNotice, LoadingNotice } from "../../components/QueryNotice";
 import { useConstruct } from "../../hooks/useConstructs";
 import { useNumberParam } from "../../lib/useNumberParam";
+import { useT } from "../../i18n/messages";
 
 /** Aba Definição: what the prompts are built from (RF02). */
 export function DefinitionTab() {
+  const t = useT();
+  const d = t.constructs.definitionTab;
   const construct = useConstruct(useNumberParam("scaleId"), useNumberParam("constructId"));
 
   if (construct.isPending) {
-    return <LoadingNotice>Carregando definição…</LoadingNotice>;
+    return <LoadingNotice>{d.loading}</LoadingNotice>;
   }
   if (construct.isError) {
     return <ErrorNotice error={construct.error} />;
@@ -16,9 +19,9 @@ export function DefinitionTab() {
 
   return (
     <dl className="definition">
-      <dt>Definição</dt>
-      <dd>{definition ?? "Ainda não preenchida."}</dd>
-      <dt>Exemplos de referência</dt>
+      <dt>{d.definition}</dt>
+      <dd>{definition ?? d.notFilled}</dd>
+      <dt>{d.examples}</dt>
       <dd>
         {examples.length > 0 ? (
           <ul>
@@ -27,11 +30,11 @@ export function DefinitionTab() {
             ))}
           </ul>
         ) : (
-          "Nenhum."
+          d.none
         )}
       </dd>
-      <dt>A quem os itens se referem</dt>
-      <dd>{referent ?? "Não informado."}</dd>
+      <dt>{d.referent}</dt>
+      <dd>{referent ? (t.common.referents[referent] ?? referent) : d.notInformed}</dd>
     </dl>
   );
 }

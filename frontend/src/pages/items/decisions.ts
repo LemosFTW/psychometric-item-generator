@@ -1,8 +1,8 @@
 import type { ItemStatus } from "../../api/types";
 
-/** The review decisions, each with its keyboard shortcut (shown next to the button). */
-export const DECISIONS: { status: ItemStatus; label: string; key: string }[] = [
-  { status: "approved", label: "Aprovar", key: "A" },
-  { status: "discarded", label: "Descartar", key: "D" },
-  { status: "pending", label: "Voltar para pendente", key: "P" },
+/** The review decisions, each with its keyboard shortcut; labels come from the messages. */
+export const DECISIONS: { status: ItemStatus; key: string }[] = [
+  { status: "approved", key: "A" },
+  { status: "discarded", key: "D" },
+  { status: "pending", key: "P" },
 ];

@@ -1,7 +1,7 @@
 import type { ComponentPropsWithoutRef } from "react";
 
 import type { Item } from "../api/types";
-import { ITEM_STATUS_LABELS } from "../i18n/labels";
+import { useT } from "../i18n/messages";
 import { Bubble } from "./Bubble";
 import { ITEM_MARKS } from "./itemMarks";
 import { type ItemToggle, itemToggleId } from "./itemToggle";
@@ -18,10 +18,11 @@ export function ItemLine({
   children,
   ...rowProps
 }: { item: Item; toggle?: ItemToggle } & ComponentPropsWithoutRef<"li">) {
+  const t = useT();
   const content = (
     <>
       {item.text}
-      <span className="visually-hidden">, {ITEM_STATUS_LABELS[item.status]}</span>
+      <span className="visually-hidden">, {t.common.itemStatus[item.status]}</span>
     </>
   );
   return (

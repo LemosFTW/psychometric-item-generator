@@ -14,11 +14,14 @@ import { useNumberParam } from "../../lib/useNumberParam";
 import { type FormState, toBatchInput } from "./batchForm";
 import { Breadcrumbs } from "../../components/Breadcrumbs";
 import { useTrail } from "../../hooks/useTrail";
+import { useT } from "../../i18n/messages";
 
 /** Gerar itens (Tarefa 5): the batch request form. */
 export function GeneratePage() {
   const scaleId = useNumberParam("scaleId");
   const constructId = useNumberParam("constructId");
+  const t = useT();
+  const g = t.batches.generate;
   const connectors = useConnectors();
   const constructPath = `/escalas/${scaleId}/construtos/${constructId}`;
   const trail = useTrail(scaleId, constructId);
@@ -26,18 +29,14 @@ export function GeneratePage() {
   return (
     <section className="page" aria-labelledby="generate-title">
       <PageHeader
-        title="Gerar itens"
+        title={g.title}
         titleId="generate-title"
         context={<Breadcrumbs crumbs={trail} />}
-        lead="Para modelos locais ou definições longas, prefira lotes de dez a vinte itens: as respostas falham menos e a revisão fica mais fácil."
+        lead={g.lead}
       />
-      {connectors.isPending && <LoadingNotice>Carregando conectores…</LoadingNotice>}
+      {connectors.isPending && <LoadingNotice>{g.loadingConnectors}</LoadingNotice>}
       {connectors.isError && <ErrorNotice error={connectors.error} />}
-      {connectors.data?.length === 0 && (
-        <EmptyNotice>
-          Nenhum conector cadastrado. Cadastre um conector em Conectores antes de gerar itens.
-        </EmptyNotice>
-      )}
+      {connectors.data?.length === 0 && <EmptyNotice>{g.noConnectors}</EmptyNotice>}
       {connectors.data && connectors.data.length > 0 && (
         <GenerateForm
           scaleId={scaleId}
@@ -59,6 +58,8 @@ interface GenerateFormProps {
 
 function GenerateForm({ scaleId, constructId, connectors, cancelTo }: GenerateFormProps) {
   const navigate = useNavigate();
+  const t = useT();
+  const g = t.batches.generate;
   const start = useStartBatch(scaleId, constructId);
   const defaultConnector = connectors.find((connector) => connector.is_default) ?? connectors[0];
   const [form, setForm] = useState<FormState>({
@@ -101,7 +102,7 @@ function GenerateForm({ scaleId, constructId, connectors, cancelTo }: GenerateFo
     <form className="form" onSubmit={submit}>
       {start.isError && <ErrorNotice error={start.error} />}
       <div className="field-row">
-        <Field label="Quantidade de itens" hint="De 1 a 100.">
+        <Field label={g.count} hint={g.countHint}>
           {({ inputId, hintId }) => (
             <input
               id={inputId}
@@ -115,11 +116,7 @@ function GenerateForm({ scaleId, constructId, connectors, cancelTo }: GenerateFo
             />
           )}
         </Field>
-        <Field
-          label="Itens invertidos (%)"
-          term="invertido"
-          hint="Por exemplo, 20 para cerca de um quinto."
-        >
+        <Field label={g.reversed} term="invertido" hint={g.reversedHint}>
           {({ inputId, hintId }) => (
             <input
               id={inputId}
@@ -134,7 +131,7 @@ function GenerateForm({ scaleId, constructId, connectors, cancelTo }: GenerateFo
           )}
         </Field>
       </div>
-      <Field label="Conector" term="conector">
+      <Field label={g.connector} term="conector">
         {({ inputId }) => (
           <select
             id={inputId}
@@ -143,17 +140,14 @@ function GenerateForm({ scaleId, constructId, connectors, cancelTo }: GenerateFo
           >
             {connectors.map((connector) => (
               <option key={connector.id} value={connector.id}>
-                {connector.name} ({providerLabel(connector.provider_type)}, {connector.model})
-                {connector.is_default ? ", padrão" : ""}
+                {connector.name} ({providerLabel(connector.provider_type, t)}, {connector.model})
+                {connector.is_default ? g.defaultSuffix : ""}
               </option>
             ))}
           </select>
         )}
       </Field>
-      <Field
-        label="Instruções adicionais"
-        hint="Opcional. Por exemplo: público-alvo, tamanho máximo do item, termos a evitar."
-      >
+      <Field label={g.instructions} hint={g.instructionsHint}>
         {({ inputId, hintId }) => (
           <textarea
             id={inputId}
@@ -166,17 +160,17 @@ function GenerateForm({ scaleId, constructId, connectors, cancelTo }: GenerateFo
       </Field>
       <div className="actions">
         <button type="submit" className="button button-primary" disabled={start.isPending}>
-          Gerar
+          {g.submit}
         </button>
         <Link className="button" to={cancelTo}>
-          Cancelar
+          {t.common.cancel}
         </Link>
       </div>
 
       <ConfirmDialog
         open={warningFor !== null}
-        title="Enviar os dados a um provedor externo?"
-        confirmLabel="Enviar e gerar"
+        title={g.warningTitle}
+        confirmLabel={g.warningConfirm}
         onCancel={() => setWarningFor(null)}
         onConfirm={() => {
           if (warningFor) {
@@ -187,11 +181,9 @@ function GenerateForm({ scaleId, constructId, connectors, cancelTo }: GenerateFo
         }}
       >
         <p>
-          Para gerar os itens, o programa envia a{" "}
-          {warningFor ? providerLabel(warningFor.provider_type) : "este provedor"} a definição do
-          construto, os exemplos de referência e as instruções deste pedido.
+          {g.warningSends(warningFor ? providerLabel(warningFor.provider_type, t) : g.thisProvider)}
         </p>
-        <p>Não inclua dados de participantes da pesquisa em nenhum desses campos.</p>
+        <p>{g.warningNoParticipants}</p>
       </ConfirmDialog>
     </form>
   );

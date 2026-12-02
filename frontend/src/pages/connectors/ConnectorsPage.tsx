@@ -14,9 +14,12 @@ import {
 } from "../../hooks/useConnectors";
 import { providerLabel } from "../../i18n/providers";
 import { ConnectionResult } from "./ConnectionResult";
+import { useT } from "../../i18n/messages";
 
 /** Conectores: how the program reaches each language model (Tarefa 3). */
 export function ConnectorsPage() {
+  const t = useT();
+  const c = t.connectors;
   const connectors = useConnectors();
   const setDefault = useSetDefaultConnector();
   const remove = useDeleteConnector();
@@ -25,27 +28,23 @@ export function ConnectorsPage() {
   return (
     <section className="page" aria-labelledby="connectors-title">
       <PageHeader
-        title="Conectores"
+        title={c.title}
         titleId="connectors-title"
         term="conector"
-        lead="Um conector liga o programa a um modelo de linguagem, seja de um provedor comercial ou rodando no seu computador."
+        lead={c.lead}
         actions={
           <Link className="button button-primary" to="/conectores/novo">
-            Novo conector
+            {c.newConnector}
           </Link>
         }
       />
 
-      {connectors.isPending && <LoadingNotice>Carregando conectores…</LoadingNotice>}
+      {connectors.isPending && <LoadingNotice>{c.loadingList}</LoadingNotice>}
       {connectors.isError && <ErrorNotice error={connectors.error} />}
       {setDefault.isError && <ErrorNotice error={setDefault.error} />}
-      {connectors.data?.length === 0 && (
-        <EmptyNotice>
-          Nenhum conector cadastrado. Cadastre um conector para poder gerar itens.
-        </EmptyNotice>
-      )}
+      {connectors.data?.length === 0 && <EmptyNotice>{c.emptyList}</EmptyNotice>}
       {connectors.data && connectors.data.length > 0 && (
-        <ul className="record-list" aria-label="Conectores cadastrados">
+        <ul className="record-list" aria-label={c.listLabel}>
           {connectors.data.map((connector) => (
             <ConnectorRow
               key={connector.id}
@@ -59,8 +58,8 @@ export function ConnectorsPage() {
 
       <ConfirmDialog
         open={deleting !== null}
-        title="Excluir este conector?"
-        confirmLabel="Excluir conector"
+        title={c.deleteTitle}
+        confirmLabel={c.deleteConnector}
         danger
         busy={remove.isPending}
         onCancel={() => setDeleting(null)}
@@ -68,10 +67,7 @@ export function ConnectorsPage() {
           deleting && remove.mutate(deleting.id, { onSuccess: () => setDeleting(null) })
         }
       >
-        <p>
-          Os lotes gerados com “{deleting?.name}” continuam no histórico, com o modelo que usaram. A
-          chave de API salva é apagada.
-        </p>
+        <p>{c.deleteText(deleting?.name ?? "")}</p>
         {remove.isError && <ErrorNotice error={remove.error} />}
       </ConfirmDialog>
     </section>
@@ -85,17 +81,19 @@ interface ConnectorRowProps {
 }
 
 function ConnectorRow({ connector, onSetDefault, onDelete }: ConnectorRowProps) {
+  const t = useT();
+  const c = t.connectors;
   const test = useTestConnector();
 
   return (
     <li>
       <span className="record-title">{connector.name}</span>
       <p className="record-meta">
-        {providerLabel(connector.provider_type)}, modelo {connector.model}
+        {c.providerAndModel(providerLabel(connector.provider_type, t), connector.model)}
       </p>
       {connector.is_default && (
         <p className="record-meta default-mark">
-          <Bubble mark="filled" /> Conector padrão
+          <Bubble mark="filled" /> {c.defaultConnector}
         </p>
       )}
       <div className="actions">
@@ -105,18 +103,18 @@ function ConnectorRow({ connector, onSetDefault, onDelete }: ConnectorRowProps) 
           disabled={test.isPending}
           onClick={() => test.mutate(connector.id)}
         >
-          {test.isPending ? "Testando…" : "Testar conexão"}
+          {test.isPending ? c.testing : c.test}
         </button>
         {!connector.is_default && (
           <button type="button" className="button button-small" onClick={onSetDefault}>
-            Definir como padrão
+            {c.makeDefault}
           </button>
         )}
         <Link className="button button-small" to={`/conectores/${connector.id}/editar`}>
-          Editar
+          {c.edit}
         </Link>
         <button type="button" className="button button-small button-danger" onClick={onDelete}>
-          Excluir
+          {c.delete}
         </button>
       </div>
       {test.data && <ConnectionResult result={test.data} />}

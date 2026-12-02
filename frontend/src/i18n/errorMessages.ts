@@ -1,11 +1,14 @@
 import { ApiError } from "../api/errors";
+import type { Locale } from "./locale";
+import { ERROR_MESSAGES_EN } from "./messages/errors";
 
 /**
  * Portuguese text for each error code the API or the client can produce (RNF05). The
- * server answers in English with a stable `code`; the interface shows the text below.
- * Each message says what happened and, when there is one, what to do next.
+ * server answers in English with a stable `code`; the interface shows the text below, or
+ * its English version (messages/errors.ts). Each message says what happened and, when
+ * there is one, what to do next.
  */
-export const ERROR_MESSAGES: Readonly<Record<string, string>> = {
+export const ERROR_MESSAGES = {
   // Client
   network_error: "Não foi possível falar com o servidor. Confira se o programa está rodando.",
   validation_error: "Alguns campos estão com valores inválidos. Revise o formulário.",
@@ -62,17 +65,25 @@ export const ERROR_MESSAGES: Readonly<Record<string, string>> = {
   item_duplicate_of_duplicate:
     "O item escolhido já está marcado como duplicado. Marque este como duplicado do item original.",
   export_unknown_format: "Formato de arquivo desconhecido.",
+} satisfies Record<string, string>;
+
+export type ErrorCode = keyof typeof ERROR_MESSAGES;
+
+const BY_LOCALE: Record<Locale, Readonly<Record<string, string>>> = {
+  pt: ERROR_MESSAGES,
+  en: ERROR_MESSAGES_EN,
 };
 
-/** Portuguese message for an error code; unknown codes get a generic message. */
-export function messageForCode(code: string): string {
-  return ERROR_MESSAGES[code] ?? ERROR_MESSAGES.unexpected_error ?? "";
+/** Message for an error code in the interface language; unknown codes get a generic one. */
+export function messageForCode(code: string, locale: Locale = "pt"): string {
+  const messages = BY_LOCALE[locale];
+  return messages[code] ?? messages.unexpected_error ?? "";
 }
 
-/** Portuguese message for anything a request may throw. */
-export function errorMessage(error: unknown): string {
+/** Message for anything a request may throw, in the interface language. */
+export function errorMessage(error: unknown, locale: Locale = "pt"): string {
   if (error instanceof ApiError) {
-    return messageForCode(error.code);
+    return messageForCode(error.code, locale);
   }
-  return messageForCode("unexpected_error");
+  return messageForCode("unexpected_error", locale);
 }

@@ -22,6 +22,8 @@ beforeAll(() => {
 });
 
 afterEach(() => {
+  // Choices kept in the browser (interface language, warnings seen) never leak between tests.
+  localStorage.clear();
   server.resetHandlers();
   cleanup();
   const found = unhandledRequests.splice(0);

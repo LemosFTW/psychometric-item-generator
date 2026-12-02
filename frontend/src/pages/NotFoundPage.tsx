@@ -1,15 +1,18 @@
 import { Link } from "react-router-dom";
 
+import { useT } from "../i18n/messages";
+
 /** Shown for an address that matches no page. */
 export function NotFoundPage() {
+  const t = useT();
   return (
     <section className="page" aria-labelledby="not-found-title">
       <header className="page-header">
         <h1 id="not-found-title" className="page-title">
-          Página não encontrada
+          {t.common.notFound.title}
         </h1>
         <p className="page-lead">
-          O endereço não corresponde a nenhuma página. <Link to="/escalas">Ir para Escalas</Link>
+          {t.common.notFound.text} <Link to="/escalas">{t.common.notFound.link}</Link>
         </p>
       </header>
     </section>

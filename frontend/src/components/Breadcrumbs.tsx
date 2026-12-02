@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { useT } from "../i18n/messages";
 
 export interface Crumb {
   to: string;
@@ -10,8 +11,9 @@ export interface Crumb {
  * title right below, so it is not repeated here.
  */
 export function Breadcrumbs({ crumbs }: { crumbs: Crumb[] }) {
+  const t = useT();
   return (
-    <nav aria-label="Caminho" className="breadcrumbs">
+    <nav aria-label={t.common.breadcrumbs} className="breadcrumbs">
       <ol>
         {crumbs.map((crumb) => (
           <li key={crumb.to}>

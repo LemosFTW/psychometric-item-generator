@@ -1,24 +1,25 @@
 import type { BatchSummary } from "../../api/types";
 import { formatDateTime, formatPercent } from "../../lib/format";
+import { useT } from "../../i18n/messages";
 
 /** How a batch was produced: connector, model and parameters (RF09, RNF04). */
 export function BatchParameters({ batch }: { batch: BatchSummary }) {
+  const t = useT();
+  const p = t.batches.parameters;
   return (
     <dl className="parameters">
-      <dt>Data</dt>
-      <dd>{formatDateTime(batch.created_at)}</dd>
-      <dt>Conector e modelo</dt>
+      <dt>{p.date}</dt>
+      <dd>{formatDateTime(batch.created_at, t.common.dateLocale)}</dd>
+      <dt>{p.connectorAndModel}</dt>
       <dd>
-        {batch.connector_name ?? "Conector excluído"}, modelo {batch.model_used}
-        {batch.temperature !== null && `, temperatura ${batch.temperature}`}
+        {batch.connector_name ?? p.deletedConnector}, {p.model(batch.model_used)}
+        {batch.temperature !== null && p.temperature(batch.temperature)}
       </dd>
-      <dt>Pedido</dt>
-      <dd>
-        {batch.requested_count} itens, {formatPercent(batch.reversed_ratio)} invertidos
-      </dd>
+      <dt>{p.request}</dt>
+      <dd>{p.requestValue(batch.requested_count, formatPercent(batch.reversed_ratio))}</dd>
       {batch.extra_instructions && (
         <>
-          <dt>Instruções adicionais</dt>
+          <dt>{p.instructions}</dt>
           <dd>{batch.extra_instructions}</dd>
         </>
       )}

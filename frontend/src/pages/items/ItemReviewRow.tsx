@@ -4,6 +4,7 @@ import type { Construct, Item, ItemStatus, ItemUpdate } from "../../api/types";
 import { ChoiceDialog } from "../../components/ChoiceDialog";
 import { ItemLine } from "../../components/ItemLine";
 import { DECISIONS } from "./decisions";
+import { useT } from "../../i18n/messages";
 
 interface ItemReviewRowProps {
   item: Item;
@@ -30,6 +31,8 @@ interface ItemReviewRowProps {
 export function ItemReviewRow(props: ItemReviewRowProps) {
   const { item, constructs, originals, showConstruct, busy, open, editing } = props;
   const { onToggle, onEditingChange, onDecide, onChange } = props;
+  const t = useT();
+  const i = t.items;
   const [draft, setDraft] = useState(item.text);
   const [dialog, setDialog] = useState<"duplicate" | "move" | null>(null);
   const construct = constructs.find((candidate) => candidate.id === item.construct_id);
@@ -55,16 +58,18 @@ export function ItemReviewRow(props: ItemReviewRowProps) {
         <div className="item-extra">
           <p className="item-tags">
             {showConstruct && construct && <span>{construct.acronym}</span>}
-            {item.is_reversed && <span>Invertido</span>}
+            {item.is_reversed && <span>{i.reversed}</span>}
             {item.duplicate_of_code && (
-              <span data-tag="duplicate">Duplicado de {item.duplicate_of_code}</span>
+              <span data-tag="duplicate">{i.duplicateOf(item.duplicate_of_code)}</span>
             )}
-            {item.is_edited && <span title={`Texto original: ${item.original_text}`}>Editado</span>}
+            {item.is_edited && (
+              <span title={i.originalText(item.original_text)}>{i.editedTag}</span>
+            )}
           </p>
 
           {open && editing && (
             <div className="field">
-              <label htmlFor={`text-${item.id}`}>Texto do item {item.code}</label>
+              <label htmlFor={`text-${item.id}`}>{i.itemText(item.code)}</label>
               <textarea
                 id={`text-${item.id}`}
                 value={draft}
@@ -80,7 +85,7 @@ export function ItemReviewRow(props: ItemReviewRowProps) {
                   }
                 }}
               />
-              <p className="field-hint">Texto original: {item.original_text}</p>
+              <p className="field-hint">{i.originalText(item.original_text)}</p>
               <div className="actions">
                 <button
                   type="button"
@@ -88,7 +93,7 @@ export function ItemReviewRow(props: ItemReviewRowProps) {
                   disabled={busy || !draft.trim()}
                   onClick={saveText}
                 >
-                  Salvar texto
+                  {i.saveText}
                 </button>
                 <button
                   type="button"
@@ -98,7 +103,7 @@ export function ItemReviewRow(props: ItemReviewRowProps) {
                     onEditingChange(false);
                   }}
                 >
-                  Cancelar
+                  {t.common.cancel}
                 </button>
               </div>
             </div>
@@ -108,7 +113,7 @@ export function ItemReviewRow(props: ItemReviewRowProps) {
             <div
               id={panelId}
               className="item-actions"
-              aria-label={`Ações do item ${item.code}`}
+              aria-label={i.actions(item.code)}
               role="group"
             >
               <div className="decisions">
@@ -121,7 +126,7 @@ export function ItemReviewRow(props: ItemReviewRowProps) {
                     aria-keyshortcuts={decision.key}
                     onClick={() => onDecide(decision.status)}
                   >
-                    {decision.label}
+                    {i.decisions[decision.status]}
                     <kbd aria-hidden="true">{decision.key}</kbd>
                   </button>
                 ))}
@@ -133,7 +138,7 @@ export function ItemReviewRow(props: ItemReviewRowProps) {
                   disabled={busy}
                   onChange={(event) => onChange({ is_reversed: event.target.checked })}
                 />
-                Invertido
+                {i.reversed}
               </label>
               {!editing && (
                 <button
@@ -145,7 +150,7 @@ export function ItemReviewRow(props: ItemReviewRowProps) {
                     onEditingChange(true);
                   }}
                 >
-                  Editar
+                  {i.edit}
                 </button>
               )}
               {item.duplicate_of_id === null ? (
@@ -154,7 +159,7 @@ export function ItemReviewRow(props: ItemReviewRowProps) {
                   className="link-button"
                   onClick={() => setDialog("duplicate")}
                 >
-                  Marcar como duplicado
+                  {i.markDuplicate}
                 </button>
               ) : (
                 <button
@@ -163,11 +168,11 @@ export function ItemReviewRow(props: ItemReviewRowProps) {
                   disabled={busy}
                   onClick={() => onChange({ duplicate_of_id: null })}
                 >
-                  Desmarcar duplicado
+                  {i.unmarkDuplicate}
                 </button>
               )}
               <button type="button" className="link-button" onClick={() => setDialog("move")}>
-                Mover para construto
+                {i.move}
               </button>
             </div>
           )}
@@ -176,11 +181,11 @@ export function ItemReviewRow(props: ItemReviewRowProps) {
 
       <ChoiceDialog
         open={dialog === "duplicate"}
-        title={`Marcar ${item.code} como duplicado`}
-        label="Item original"
+        title={i.duplicateDialog.title(item.code)}
+        label={i.duplicateDialog.label}
         choices={duplicateChoices}
-        confirmLabel="Marcar como duplicado"
-        emptyText="Não há outro item nesta escala que possa ser o original."
+        confirmLabel={i.duplicateDialog.confirm}
+        emptyText={i.duplicateDialog.empty}
         onCancel={() => setDialog(null)}
         onConfirm={(originalId) => {
           setDialog(null);
@@ -189,14 +194,14 @@ export function ItemReviewRow(props: ItemReviewRowProps) {
       />
       <ChoiceDialog
         open={dialog === "move"}
-        title={`Mover ${item.code} para outro construto`}
-        label="Construto de destino"
+        title={i.moveDialog.title(item.code)}
+        label={i.moveDialog.label}
         choices={otherConstructs.map((target) => ({
           value: target.id,
           label: `${target.acronym} – ${target.name}`,
         }))}
-        confirmLabel="Mover"
-        emptyText="Esta escala não tem outro construto."
+        confirmLabel={i.moveDialog.confirm}
+        emptyText={i.moveDialog.empty}
         onCancel={() => setDialog(null)}
         onConfirm={(constructId) => {
           setDialog(null);

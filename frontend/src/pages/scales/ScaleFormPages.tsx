@@ -5,17 +5,19 @@ import { ErrorNotice, LoadingNotice } from "../../components/QueryNotice";
 import { useCreateScale, useScale, useUpdateScale } from "../../hooks/useScales";
 import { useNumberParam } from "../../lib/useNumberParam";
 import { ScaleForm } from "./ScaleForm";
+import { useT } from "../../i18n/messages";
 
 /** Nova escala (Tarefa 4, steps 1 and 2). */
 export function ScaleCreatePage() {
   const navigate = useNavigate();
+  const t = useT();
   const create = useCreateScale();
 
   return (
     <section className="page" aria-labelledby="scale-form-title">
-      <PageHeader title="Nova escala" titleId="scale-form-title" />
+      <PageHeader title={t.scales.newScale} titleId="scale-form-title" />
       <ScaleForm
-        submitLabel="Salvar escala"
+        submitLabel={t.scales.form.saveNew}
         cancelTo="/escalas"
         busy={create.isPending}
         error={create.error}
@@ -31,18 +33,19 @@ export function ScaleCreatePage() {
 export function ScaleEditPage() {
   const scaleId = useNumberParam("scaleId");
   const navigate = useNavigate();
+  const t = useT();
   const scale = useScale(scaleId);
   const update = useUpdateScale(scaleId);
 
   return (
     <section className="page" aria-labelledby="scale-form-title">
-      <PageHeader title="Editar escala" titleId="scale-form-title" />
-      {scale.isPending && <LoadingNotice>Carregando escala…</LoadingNotice>}
+      <PageHeader title={t.scales.editScale} titleId="scale-form-title" />
+      {scale.isPending && <LoadingNotice>{t.scales.loading}</LoadingNotice>}
       {scale.isError && <ErrorNotice error={scale.error} />}
       {scale.data && (
         <ScaleForm
           initial={scale.data}
-          submitLabel="Salvar alterações"
+          submitLabel={t.scales.form.saveChanges}
           cancelTo={`/escalas/${scaleId}`}
           busy={update.isPending}
           error={update.error}

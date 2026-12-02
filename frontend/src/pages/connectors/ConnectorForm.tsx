@@ -7,6 +7,7 @@ import { ErrorNotice } from "../../components/QueryNotice";
 import { useTestConnector, useTestConnectorDraft } from "../../hooks/useConnectors";
 import { providerLabel } from "../../i18n/providers";
 import { ConnectionResult } from "./ConnectionResult";
+import { useT } from "../../i18n/messages";
 
 interface ConnectorFormProps {
   providers: Provider[];
@@ -20,6 +21,8 @@ interface ConnectorFormProps {
 /** Provider, address, model, key and default parameters of a connector (Tarefa 3). */
 export function ConnectorForm(props: ConnectorFormProps) {
   const { providers, initial, submitLabel, busy, error, onSubmit } = props;
+  const t = useT();
+  const f = t.connectors.form;
   const [name, setName] = useState(initial?.name ?? "");
   const [providerType, setProviderType] = useState(
     initial?.provider_type ?? providers[0]?.provider_type ?? "",
@@ -78,7 +81,7 @@ export function ConnectorForm(props: ConnectorFormProps) {
     <form className="form" onSubmit={submit}>
       {error !== null && <ErrorNotice error={error} />}
       <div className="field-row">
-        <Field label="Nome" hint="Para reconhecer o conector, por exemplo “Ollama no notebook”.">
+        <Field label={f.name} hint={f.nameHint}>
           {({ inputId, hintId }) => (
             <input
               id={inputId}
@@ -90,7 +93,7 @@ export function ConnectorForm(props: ConnectorFormProps) {
             />
           )}
         </Field>
-        <Field label="Tipo de provedor">
+        <Field label={f.provider}>
           {({ inputId }) => (
             <select
               id={inputId}
@@ -99,23 +102,14 @@ export function ConnectorForm(props: ConnectorFormProps) {
             >
               {providers.map((option) => (
                 <option key={option.provider_type} value={option.provider_type}>
-                  {providerLabel(option.provider_type, option.display_name)}
+                  {providerLabel(option.provider_type, t, option.display_name)}
                 </option>
               ))}
             </select>
           )}
         </Field>
       </div>
-      <Field
-        label="Endereço do serviço"
-        hint={
-          <>
-            Deixe em branco para usar {provider?.default_base_url ?? "o endereço padrão"}. Para um
-            modelo local no Ollama, use http://localhost:11434/v1; se o programa estiver em Docker e
-            o modelo no seu computador, use http://host.docker.internal:11434/v1.
-          </>
-        }
-      >
+      <Field label={f.address} hint={f.addressHint(provider?.default_base_url)}>
         {({ inputId, hintId }) => (
           <input
             id={inputId}
@@ -128,7 +122,7 @@ export function ConnectorForm(props: ConnectorFormProps) {
           />
         )}
       </Field>
-      <Field label="Modelo" hint="O nome exato, como aparece na documentação do provedor.">
+      <Field label={f.model} hint={f.modelHint}>
         {({ inputId, hintId }) => (
           <input
             id={inputId}
@@ -141,13 +135,9 @@ export function ConnectorForm(props: ConnectorFormProps) {
         )}
       </Field>
       <Field
-        label="Chave de API"
+        label={f.apiKey}
         hint={
-          hasStoredKey
-            ? "Já existe uma chave salva. Deixe em branco para mantê-la."
-            : provider?.requires_api_key
-              ? "Obrigatória para este provedor. Fica guardada criptografada no servidor."
-              : "Opcional. Modelos locais costumam não precisar."
+          hasStoredKey ? f.keyStored : provider?.requires_api_key ? f.keyRequired : f.keyOptional
         }
       >
         {({ inputId, hintId }) => (
@@ -169,12 +159,12 @@ export function ConnectorForm(props: ConnectorFormProps) {
             checked={clearKey}
             onChange={(event) => setClearKey(event.target.checked)}
           />
-          Apagar a chave salva
+          {f.clearKey}
         </label>
       )}
       <div className="field-row">
         {provider?.supports_temperature && (
-          <Field label="Temperatura" hint="Opcional, de 0 a 2. Valores baixos variam menos.">
+          <Field label={f.temperature} hint={f.temperatureHint}>
             {({ inputId, hintId }) => (
               <input
                 id={inputId}
@@ -189,7 +179,7 @@ export function ConnectorForm(props: ConnectorFormProps) {
             )}
           </Field>
         )}
-        <Field label="Tempo limite (segundos)" hint="De 1 a 600.">
+        <Field label={f.timeout} hint={f.timeoutHint}>
           {({ inputId, hintId }) => (
             <input
               id={inputId}
@@ -212,20 +202,16 @@ export function ConnectorForm(props: ConnectorFormProps) {
           disabled={testResult.isPending || !model}
           onClick={testConnection}
         >
-          {testResult.isPending ? "Testando…" : "Testar conexão"}
+          {testResult.isPending ? t.connectors.testing : t.connectors.test}
         </button>
         <button type="submit" className="button button-primary" disabled={busy}>
           {submitLabel}
         </button>
         <Link className="button" to="/conectores">
-          Cancelar
+          {t.common.cancel}
         </Link>
       </div>
-      {testsSavedConnector && (
-        <p className="field-hint">
-          O teste usa a chave salva e os dados salvos; salve antes para testar as alterações.
-        </p>
-      )}
+      {testsSavedConnector && <p className="field-hint">{f.savedTest}</p>}
       {testResult.data && <ConnectionResult result={testResult.data} />}
       {testResult.isError && <ErrorNotice error={testResult.error} />}
     </form>
