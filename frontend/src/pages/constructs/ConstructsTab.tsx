@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { EmptyNotice, ErrorNotice, LoadingNotice } from "../../components/QueryNotice";
 import { useConstructs } from "../../hooks/useConstructs";
 import { useNumberParam } from "../../lib/useNumberParam";
+import { Term } from "../../components/Term";
 
 /** Aba Construtos da escala (Tarefa 4, steps 3 to 5). */
 export function ConstructsTab() {
@@ -12,9 +13,12 @@ export function ConstructsTab() {
   return (
     <section className="page" aria-labelledby="constructs-title">
       <div className="page-title-row">
-        <h2 id="constructs-title" className="page-section-title">
-          Construtos
-        </h2>
+        <div className="page-title-term">
+          <h2 id="constructs-title" className="page-section-title">
+            Construtos
+          </h2>
+          <Term id="construto" />
+        </div>
         <Link className="button button-primary" to={`/escalas/${scaleId}/construtos/novo`}>
           Novo construto
         </Link>

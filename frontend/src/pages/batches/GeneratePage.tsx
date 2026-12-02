@@ -131,7 +131,11 @@ function GenerateForm({ scaleId, constructId, connectors, cancelTo }: GenerateFo
             />
           )}
         </Field>
-        <Field label="Itens invertidos (%)" hint="Por exemplo, 20 para cerca de um quinto.">
+        <Field
+          label="Itens invertidos (%)"
+          term="invertido"
+          hint="Por exemplo, 20 para cerca de um quinto."
+        >
           {({ inputId, hintId }) => (
             <input
               id={inputId}
@@ -146,7 +150,7 @@ function GenerateForm({ scaleId, constructId, connectors, cancelTo }: GenerateFo
           )}
         </Field>
       </div>
-      <Field label="Conector">
+      <Field label="Conector" term="conector">
         {({ inputId }) => (
           <select
             id={inputId}
@@ -163,7 +167,7 @@ function GenerateForm({ scaleId, constructId, connectors, cancelTo }: GenerateFo
         )}
       </Field>
       <div className="field-row">
-        <Field label="Formato de resposta" hint="Opcional.">
+        <Field label="Formato de resposta" term="formato" hint="Opcional.">
           {({ inputId, hintId }) => (
             <select
               id={inputId}

@@ -11,6 +11,7 @@ import { ConstructCreatePage, ConstructEditPage } from "../pages/constructs/Cons
 import { ConstructPage } from "../pages/constructs/ConstructPage";
 import { ConstructsTab } from "../pages/constructs/ConstructsTab";
 import { DefinitionTab } from "../pages/constructs/DefinitionTab";
+import { GuidePage } from "../pages/guide/GuidePage";
 import { ItemsTab } from "../pages/items/ItemsTab";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import { ScaleCreatePage, ScaleEditPage } from "../pages/scales/ScaleFormPages";
@@ -52,6 +53,7 @@ export const routes: RouteObject[] = [
       { path: "conectores", element: <ConnectorsPage /> },
       { path: "conectores/novo", element: <ConnectorCreatePage /> },
       { path: "conectores/:connectorId/editar", element: <ConnectorEditPage /> },
+      { path: "guia", element: <GuidePage /> },
       { path: "*", element: <NotFoundPage /> },
     ],
   },

@@ -2,18 +2,27 @@ import { Link } from "react-router-dom";
 
 import { PageHeader } from "../../components/PageHeader";
 import { EmptyNotice, ErrorNotice, LoadingNotice } from "../../components/QueryNotice";
+import { useConnectors } from "../../hooks/useConnectors";
 import { useScales } from "../../hooks/useScales";
 import { languageLabel } from "../../i18n/languages";
+import { GettingStarted } from "./GettingStarted";
 
 /** Escalas: the scales being built (Tarefa 4). */
 export function ScalesPage() {
   const scales = useScales();
+  const connectors = useConnectors();
+  // Shown until there is a connector and a scale, the two things needed to start.
+  const starting =
+    scales.data !== undefined &&
+    connectors.data !== undefined &&
+    (scales.data.length === 0 || connectors.data.length === 0);
 
   return (
     <section className="page" aria-labelledby="scales-title">
       <PageHeader
         title="Escalas"
         titleId="scales-title"
+        term="escala"
         lead="Cada escala reúne os construtos que você quer medir. Os itens são gerados e revisados por construto."
         actions={
           <Link className="button button-primary" to="/escalas/nova">
@@ -22,6 +31,12 @@ export function ScalesPage() {
         }
       />
 
+      {starting && (
+        <GettingStarted
+          hasConnector={connectors.data.length > 0}
+          hasScale={scales.data.length > 0}
+        />
+      )}
       {scales.isPending && <LoadingNotice>Carregando escalas…</LoadingNotice>}
       {scales.isError && <ErrorNotice error={scales.error} />}
       {scales.data?.length === 0 && (

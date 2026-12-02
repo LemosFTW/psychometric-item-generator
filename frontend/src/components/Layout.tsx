@@ -6,9 +6,10 @@ import styles from "./Layout.module.css";
 const SECTIONS = [
   { to: "/escalas", label: "Escalas" },
   { to: "/conectores", label: "Conectores" },
+  { to: "/guia", label: "Guia" },
 ];
 
-/** Page frame: side menu with the two sections the manual names, and the page content. */
+/** Page frame: side menu with the sections (Escalas, Conectores, Guia) and the page content. */
 export function Layout() {
   return (
     <div className={styles.shell}>

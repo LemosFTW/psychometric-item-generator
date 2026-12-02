@@ -73,7 +73,11 @@ export function ConstructForm(props: ConstructFormProps) {
             />
           )}
         </Field>
-        <Field label="Sigla" hint="Letras e números. Forma os códigos dos itens, como AE01.">
+        <Field
+          label="Sigla"
+          term="sigla"
+          hint="Letras e números. Forma os códigos dos itens, como AE01."
+        >
           {({ inputId, hintId }) => (
             <input
               id={inputId}
@@ -89,6 +93,7 @@ export function ConstructForm(props: ConstructFormProps) {
       </div>
       <Field
         label="Definição"
+        term="definicao"
         hint="Sem definição o construto é salvo, mas ainda não pode receber lotes."
       >
         {({ inputId, hintId }) => (
@@ -102,6 +107,7 @@ export function ConstructForm(props: ConstructFormProps) {
       </Field>
       <Field
         label="Exemplos de referência"
+        term="exemplos"
         hint="Opcional. Um por linha: itens de escalas publicadas ou frases-modelo que mostram o tom e o tamanho esperados."
       >
         {({ inputId, hintId }) => (
@@ -114,7 +120,7 @@ export function ConstructForm(props: ConstructFormProps) {
         )}
       </Field>
       <div className="field-row">
-        <Field label="A quem os itens se referem" hint="Opcional.">
+        <Field label="A quem os itens se referem" term="referente" hint="Opcional.">
           {({ inputId, hintId }) => (
             <select
               id={inputId}

@@ -34,6 +34,7 @@ export function BatchPage() {
       <PageHeader
         title={`Lote ${batch.data.id}`}
         titleId="batch-title"
+        term="lote"
         context={<Breadcrumbs crumbs={trail} />}
         actions={
           batch.data.status === "completed" && (

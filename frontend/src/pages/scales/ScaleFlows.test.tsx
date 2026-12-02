@@ -87,6 +87,7 @@ describe("scale screens", () => {
         return new HttpResponse(null, { status: 204 });
       }),
       http.get("/api/scales", () => HttpResponse.json([])),
+      http.get("/api/connectors", () => HttpResponse.json([])),
     );
     const { user } = renderApp("/escalas/1");
     await user.click(await screen.findByRole("button", { name: "Excluir escala" }));

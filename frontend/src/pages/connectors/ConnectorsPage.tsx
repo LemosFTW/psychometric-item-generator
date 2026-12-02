@@ -27,6 +27,7 @@ export function ConnectorsPage() {
       <PageHeader
         title="Conectores"
         titleId="connectors-title"
+        term="conector"
         lead="Um conector liga o programa a um modelo de linguagem, seja de um provedor comercial ou rodando no seu computador."
         actions={
           <Link className="button button-primary" to="/conectores/novo">

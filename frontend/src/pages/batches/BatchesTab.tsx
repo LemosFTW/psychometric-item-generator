@@ -7,6 +7,7 @@ import { responseFormatLabel } from "../../i18n/labels";
 import { formatDateTime } from "../../lib/format";
 import { useNumberParam } from "../../lib/useNumberParam";
 import { BatchOutcome } from "./BatchOutcome";
+import { Term } from "../../components/Term";
 
 /**
  * Aba Lotes: the generation history of the construct (RF09). Running batches turn into
@@ -51,9 +52,12 @@ export function BatchesTab() {
   return (
     <section className="page" aria-labelledby="batches-title">
       <div className="page-title-row">
-        <h2 id="batches-title" className="page-section-title">
-          Lotes
-        </h2>
+        <div className="page-title-term">
+          <h2 id="batches-title" className="page-section-title">
+            Lotes
+          </h2>
+          <Term id="lote" />
+        </div>
         <div className="actions">
           <span className="field-hint" id="compare-hint">
             Marque dois lotes concluídos para comparar.

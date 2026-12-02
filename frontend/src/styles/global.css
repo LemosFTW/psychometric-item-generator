@@ -793,3 +793,182 @@ button.status-summary-entry[aria-pressed="true"] > span {
   color: var(--color-form-ink);
   font-weight: 600;
 }
+
+/* Term: the "?" beside a concept, and its definition */
+
+.term {
+  position: relative;
+  display: inline-flex;
+  vertical-align: middle;
+}
+
+.term-button {
+  display: inline-grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  padding: 0;
+  border: 1.5px solid var(--color-form-ink);
+  border-radius: 50%;
+  background: var(--color-paper);
+  color: var(--color-form-ink);
+  font: inherit;
+  font-size: 0.8rem;
+  font-weight: 750;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.term-button:hover,
+.term-button[aria-expanded="true"] {
+  background: var(--color-form-ink);
+  color: var(--color-paper);
+}
+
+.term-tip {
+  position: absolute;
+  top: calc(100% + var(--space-2));
+  left: 0;
+  z-index: 10;
+  display: grid;
+  gap: var(--space-2);
+  width: min(24rem, 80vw);
+  padding: var(--space-3) var(--space-4);
+  border: 1.5px solid var(--color-form-ink);
+  border-radius: var(--radius);
+  background: var(--color-paper);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--color-graphite) 18%, transparent);
+  color: var(--color-graphite);
+  font-size: var(--text-small);
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  white-space: normal;
+}
+
+.term-example {
+  display: block;
+  color: var(--color-graphite-soft);
+}
+
+.term-link {
+  justify-self: start;
+  color: var(--color-form-ink);
+  font-weight: 600;
+}
+
+.field-label-row,
+.page-title-term {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+/* Guia */
+
+/* Steps numbered in circles, like the answer-sheet bubbles */
+.guide-steps {
+  display: grid;
+  gap: var(--space-6);
+  max-width: var(--measure);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.guide-steps > li {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+  padding-left: 2.75rem;
+  counter-increment: step;
+}
+
+.guide-steps > li::before {
+  content: counter(step);
+  position: absolute;
+  top: -0.1rem;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 1.9rem;
+  height: 1.9rem;
+  border: 2px solid var(--color-form-ink);
+  border-radius: 50%;
+  color: var(--color-form-ink);
+  font-weight: 750;
+}
+
+.guide-step-title {
+  font-size: var(--text-base);
+  font-weight: 700;
+}
+
+.glossary {
+  display: grid;
+  gap: var(--space-4);
+  max-width: var(--measure);
+  margin: 0;
+}
+
+.glossary-entry {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--color-rule);
+  scroll-margin-top: var(--space-4);
+}
+
+.glossary-entry:target {
+  border-left-color: var(--color-form-ink);
+  background: var(--color-form-tint);
+}
+
+.glossary-entry dt {
+  font-weight: 700;
+}
+
+.glossary-entry dd {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+/* Primeiros passos */
+
+.getting-started {
+  display: grid;
+  gap: var(--space-4);
+  max-width: var(--measure);
+  padding: var(--space-6);
+  border: 2px solid var(--color-form-ink);
+  border-radius: var(--radius);
+  background: var(--color-form-tint);
+}
+
+.getting-started ol {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.getting-started li {
+  display: grid;
+  grid-template-columns: 1.2rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.getting-started li[data-done] > span:not([aria-hidden]) {
+  color: var(--color-graphite-soft);
+  text-decoration: line-through;
+}
+
+.getting-started a:not(.button) {
+  color: var(--color-form-ink);
+  font-weight: 600;
+}

@@ -12,6 +12,7 @@ import { ItemReviewRow } from "./ItemReviewRow";
 import { ItemTable } from "./ItemTable";
 import { StatusSummary } from "../../components/StatusSummary";
 import { useReviewSelection } from "./useReviewSelection";
+import { Term } from "../../components/Term";
 
 const STATUSES = Object.keys(ITEM_STATUS_LABELS) as ItemStatus[];
 
@@ -80,9 +81,12 @@ export function ItemsTab() {
         </p>
       )}
       <div className="items-header">
-        <h2 id="items-title" className="page-section-title">
-          Itens
-        </h2>
+        <div className="page-title-term">
+          <h2 id="items-title" className="page-section-title">
+            Itens
+          </h2>
+          <Term id="revisao" />
+        </div>
         <div className="view-switch" role="group" aria-label="Visualização">
           <button
             type="button"
