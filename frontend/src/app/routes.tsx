@@ -1,4 +1,4 @@
-import { Navigate, type RouteObject } from "react-router-dom";
+import type { RouteObject } from "react-router-dom";
 
 import { Layout } from "../components/Layout";
 import { BatchesTab } from "../pages/batches/BatchesTab";
@@ -12,6 +12,7 @@ import { ConstructPage } from "../pages/constructs/ConstructPage";
 import { ConstructsTab } from "../pages/constructs/ConstructsTab";
 import { DefinitionTab } from "../pages/constructs/DefinitionTab";
 import { GuidePage } from "../pages/guide/GuidePage";
+import { HomePage } from "../pages/home/HomePage";
 import { ItemsTab } from "../pages/items/ItemsTab";
 import { NotFoundPage } from "../pages/NotFoundPage";
 import { ScaleCreatePage, ScaleEditPage } from "../pages/scales/ScaleFormPages";
@@ -25,7 +26,7 @@ export const routes: RouteObject[] = [
   {
     element: <Layout />,
     children: [
-      { index: true, element: <Navigate to="/escalas" replace /> },
+      { index: true, element: <HomePage /> },
       { path: "escalas", element: <ScalesPage /> },
       { path: "escalas/nova", element: <ScaleCreatePage /> },
       {

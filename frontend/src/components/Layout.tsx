@@ -1,15 +1,16 @@
-import { NavLink, Outlet } from "react-router-dom";
+import { Link, NavLink, Outlet } from "react-router-dom";
 
 import { Bubble } from "./Bubble";
 import styles from "./Layout.module.css";
 
 const SECTIONS = [
+  { to: "/", label: "Início", end: true },
   { to: "/escalas", label: "Escalas" },
   { to: "/conectores", label: "Conectores" },
   { to: "/guia", label: "Guia" },
 ];
 
-/** Page frame: side menu with the sections (Escalas, Conectores, Guia) and the page content. */
+/** Page frame: side menu with the sections (Início, Escalas, Conectores, Guia) and the page content. */
 export function Layout() {
   return (
     <div className={styles.shell}>
@@ -17,15 +18,15 @@ export function Layout() {
         Pular para o conteúdo
       </a>
       <aside className={styles.sidebar}>
-        <p className={styles.brand}>
+        <Link to="/" className={styles.brand}>
           <span className={styles.brandName}>Gerador de itens</span>
           <span className={styles.brandTagline}>para escalas psicométricas</span>
-        </p>
+        </Link>
         <nav className={styles.nav} aria-label="Menu principal">
           <ul>
             {SECTIONS.map((section) => (
               <li key={section.to}>
-                <NavLink to={section.to} className={styles.navLink}>
+                <NavLink to={section.to} end={section.end} className={styles.navLink}>
                   {({ isActive }) => (
                     <>
                       <Bubble mark={isActive ? "filled" : "empty"} />

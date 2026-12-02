@@ -12,14 +12,27 @@ describe("Layout", () => {
     );
   });
 
-  test("given the app root, when it opens, then Escalas is shown and marked in the menu", async () => {
+  test("given the app root, when it opens, then the home page explains the program and Início is marked", async () => {
     // Given / When
     renderApp("/");
 
     // Then
+    expect(
+      await screen.findByRole("heading", { level: 1, name: /Itens candidatos para a sua escala/ }),
+    ).toBeVisible();
+    expect(screen.getByRole("link", { name: "Início" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "Escalas" })).not.toHaveAttribute("aria-current");
+  });
+
+  test("given the home page, when choosing Começar, then Escalas opens", async () => {
+    // Given
+    const { user } = renderApp("/");
+
+    // When
+    await user.click(screen.getByRole("link", { name: "Começar" }));
+
+    // Then
     expect(await screen.findByRole("heading", { level: 1, name: "Escalas" })).toBeVisible();
-    const menu = screen.getByRole("navigation", { name: "Menu principal" });
-    expect(menu).toContainElement(screen.getByRole("link", { name: "Escalas" }));
     expect(screen.getByRole("link", { name: "Escalas" })).toHaveAttribute("aria-current", "page");
   });
 
