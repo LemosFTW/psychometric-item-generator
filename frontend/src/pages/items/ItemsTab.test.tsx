@@ -63,6 +63,14 @@ function row(code: string): HTMLElement {
   return line;
 }
 
+function nth<T>(list: T[], index: number): T {
+  const value = list[index];
+  if (value === undefined) {
+    throw new Error(`no element at ${index}`);
+  }
+  return value;
+}
+
 describe("ItemsTab", () => {
   test("given a pending item, when approving it, then its status changes and only the status is sent", async () => {
     // Given
@@ -156,5 +164,67 @@ describe("ItemsTab", () => {
     expect(screen.queryByText("PL02")).not.toBeInTheDocument();
     expect(screen.getByLabelText("Lote")).toHaveValue("3");
     expect(listQueries).toContain("batch_id=3");
+  });
+  test("given items of two batches, when switching to the table, then every item shows the export columns", async () => {
+    // Given
+    serveReview([
+      anItem({ id: 1, code: "PL01", batch_id: 1 }),
+      anItem({
+        id: 2,
+        code: "EN01",
+        construct_id: 2,
+        batch_id: 2,
+        is_reversed: true,
+        status: "approved",
+        response_format: { type: "likert", points: 5 },
+      }),
+    ]);
+    const { user } = renderApp("/escalas/1/itens");
+    await screen.findByText("PL01");
+
+    // When
+    await user.click(screen.getByRole("button", { name: "Tabela" }));
+
+    // Then
+    const table = await screen.findByRole("table", { name: "Itens da escala" });
+    const rows = within(table).getAllByRole("row");
+    expect(
+      within(nth(rows, 0))
+        .getAllByRole("columnheader")
+        .map((cell) => cell.textContent),
+    ).toEqual(["Código", "Construto", "Texto", "Invertido", "Formato", "Lote", "Situação"]);
+    expect(nth(rows, 2)).toHaveTextContent(
+      /EN01.*EN.*Sim.*Likert de concordância, 5 pontos.*2.*Aprovado/,
+    );
+    expect(screen.getByRole("button", { name: "Tabela" })).toHaveAttribute("aria-pressed", "true");
+  });
+
+  test("given the table, when clicking a column twice, then rows are sorted by it descending", async () => {
+    // Given
+    serveReview([
+      anItem({ id: 1, code: "PL01" }),
+      anItem({ id: 2, code: "PL10" }),
+      anItem({ id: 3, code: "PL02" }),
+    ]);
+    const { user } = renderApp("/escalas/1/itens?visao=tabela");
+    const table = await screen.findByRole("table", { name: "Itens da escala" });
+    const codes = () =>
+      within(table)
+        .getAllByRole("row")
+        .slice(1)
+        .map((line) => nth(within(line).getAllByRole("cell"), 0).textContent);
+
+    // When
+    await user.click(within(table).getByRole("button", { name: /Código/ }));
+    const ascending = codes();
+    await user.click(within(table).getByRole("button", { name: /Código/ }));
+
+    // Then
+    expect(ascending).toEqual(["PL01", "PL02", "PL10"]);
+    expect(codes()).toEqual(["PL10", "PL02", "PL01"]);
+    expect(within(table).getByRole("columnheader", { name: /Código/ })).toHaveAttribute(
+      "aria-sort",
+      "descending",
+    );
   });
 });

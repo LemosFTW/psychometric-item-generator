@@ -787,6 +787,10 @@ export interface components {
       duplicate_of_id: number | null;
       /** Duplicate Of Code */
       duplicate_of_code: string | null;
+      /** Response Format */
+      response_format: {
+        [key: string]: unknown;
+      } | null;
       /**
        * Updated At
        * Format: date-time

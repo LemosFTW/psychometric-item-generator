@@ -8,6 +8,7 @@ import { useItems, useUpdateItem } from "../../hooks/useItems";
 import { ITEM_STATUS_LABELS } from "../../i18n/labels";
 import { useNumberParam } from "../../lib/useNumberParam";
 import { ItemReviewRow } from "./ItemReviewRow";
+import { ItemTable } from "./ItemTable";
 
 const STATUSES = Object.keys(ITEM_STATUS_LABELS) as ItemStatus[];
 
@@ -18,8 +19,9 @@ function numberFilter(value: string | null): number | undefined {
 }
 
 /**
- * Aba Itens (Tarefa 6): every item of the scale, filtered by construct, batch and status.
- * The filters live in the address, so a link such as "?lote=12" opens one batch's items.
+ * Aba Itens (Tarefa 6): every item of the scale, filtered by construct, batch and status,
+ * shown as the review list or as a sortable table ("?visao=tabela"). The filters and the
+ * view live in the address, so a link such as "?lote=12" opens one batch's items.
  */
 export function ItemsTab() {
   const scaleId = useNumberParam("scaleId");
@@ -36,6 +38,7 @@ export function ItemsTab() {
   const allItems = useItems(scaleId);
   const constructs = useConstructs(scaleId);
   const update = useUpdateItem(scaleId);
+  const asTable = search.get("visao") === "tabela";
   const batchIds = [...new Set(allItems.data?.map((item) => item.batch_id))].sort((a, b) => a - b);
   const originals = allItems.data?.filter((item) => item.duplicate_of_id === null) ?? [];
 
@@ -56,9 +59,29 @@ export function ItemsTab() {
 
   return (
     <section className="page" aria-labelledby="items-title">
-      <h2 id="items-title" className="page-section-title">
-        Itens
-      </h2>
+      <div className="items-header">
+        <h2 id="items-title" className="page-section-title">
+          Itens
+        </h2>
+        <div className="view-switch" role="group" aria-label="Visualização">
+          <button
+            type="button"
+            className="view-switch-option"
+            aria-pressed={!asTable}
+            onClick={() => setFilter("visao", "")}
+          >
+            Lista
+          </button>
+          <button
+            type="button"
+            className="view-switch-option"
+            aria-pressed={asTable}
+            onClick={() => setFilter("visao", "tabela")}
+          >
+            Tabela
+          </button>
+        </div>
+      </div>
       <div className="filters" role="search" aria-label="Filtrar itens">
         <Field label="Construto">
           {({ inputId }) => (
@@ -123,19 +146,23 @@ export function ItemsTab() {
           <p role="status" className="record-meta">
             {items.data.length === 1 ? "1 item" : `${items.data.length} itens`}
           </p>
-          <ol className="record-list" aria-label="Itens da escala">
-            {items.data.map((item) => (
-              <ItemReviewRow
-                key={item.id}
-                item={item}
-                constructs={constructs.data ?? []}
-                originals={originals}
-                showConstruct={filters.constructId === undefined}
-                busy={update.isPending}
-                onChange={(changes) => update.mutate({ itemId: item.id, changes })}
-              />
-            ))}
-          </ol>
+          {asTable ? (
+            <ItemTable items={items.data} constructs={constructs.data ?? []} />
+          ) : (
+            <ol className="record-list" aria-label="Itens da escala">
+              {items.data.map((item) => (
+                <ItemReviewRow
+                  key={item.id}
+                  item={item}
+                  constructs={constructs.data ?? []}
+                  originals={originals}
+                  showConstruct={filters.constructId === undefined}
+                  busy={update.isPending}
+                  onChange={(changes) => update.mutate({ itemId: item.id, changes })}
+                />
+              ))}
+            </ol>
+          )}
         </>
       )}
     </section>

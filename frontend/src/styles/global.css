@@ -476,3 +476,128 @@ details > summary {
 .item-actions .choice {
   font-weight: 600;
 }
+
+/* Items: header with the list/table switch */
+
+.items-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.view-switch {
+  display: inline-flex;
+  border: 1.5px solid var(--color-graphite);
+  border-radius: var(--radius);
+}
+
+.view-switch-option {
+  min-height: 2rem;
+  padding: var(--space-1) var(--space-4);
+  border: none;
+  background: transparent;
+  color: var(--color-graphite);
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.view-switch-option + .view-switch-option {
+  border-left: 1.5px solid var(--color-graphite);
+}
+
+.view-switch-option[aria-pressed="true"] {
+  background: var(--color-graphite);
+  color: var(--color-paper);
+}
+
+/* Item table: every item at a glance, ruled like a form */
+
+.item-table-wrapper {
+  overflow-x: auto;
+}
+
+.item-table {
+  width: 100%;
+  min-width: 48rem;
+  border-collapse: collapse;
+  font-size: var(--text-small);
+}
+
+.item-table th,
+.item-table td {
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--color-rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.item-table thead th {
+  position: sticky;
+  top: 0;
+  border-bottom: 2px solid var(--color-form-ink);
+  background: var(--color-form-tint);
+  white-space: nowrap;
+}
+
+.item-table td[data-column="text"] {
+  width: 100%;
+  min-width: 20rem;
+  font-size: var(--text-base);
+}
+
+.item-table td[data-column="format"] {
+  min-width: 11rem;
+}
+
+.item-table td[data-column="code"],
+.item-table td[data-column="batch"],
+.item-table td[data-column="status"] {
+  white-space: nowrap;
+}
+
+.item-table tbody tr:hover {
+  background: color-mix(in srgb, var(--color-form-tint) 60%, transparent);
+}
+
+.item-table tr[data-status="discarded"] td[data-column="text"] {
+  color: var(--color-graphite-soft);
+  text-decoration: line-through;
+}
+
+.item-table abbr {
+  text-decoration: none;
+}
+
+.item-table-sort {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-graphite);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.item-table-arrow {
+  min-width: 0.8em;
+  font-size: 0.7em;
+}
+
+.item-table-status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.item-table-note {
+  display: block;
+  color: var(--color-graphite-soft);
+  font-size: var(--text-small);
+}
