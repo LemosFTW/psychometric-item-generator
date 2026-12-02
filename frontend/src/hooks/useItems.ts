@@ -14,13 +14,18 @@ export function useItems(scaleId: number, filters: ItemFilters = {}) {
 
 /**
  * Apply one review action to an item. Every list of the scale's items is refreshed, since
- * a change of status or construct moves the item between filtered lists.
+ * a change of status or construct moves the item between filtered lists, and so are the
+ * constructs' batch pages and comparisons, which show the same items.
  */
 export function useUpdateItem(scaleId: number) {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: ({ itemId, changes }: { itemId: number; changes: ItemUpdate }) =>
       itemsApi.update(scaleId, itemId, changes),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.items(scaleId) }),
+    onSuccess: () =>
+      Promise.all([
+        queryClient.invalidateQueries({ queryKey: queryKeys.items(scaleId) }),
+        queryClient.invalidateQueries({ queryKey: queryKeys.constructs(scaleId) }),
+      ]),
   });
 }

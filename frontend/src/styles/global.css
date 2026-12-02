@@ -601,3 +601,42 @@ details > summary {
   color: var(--color-graphite-soft);
   font-size: var(--text-small);
 }
+
+/* Comparison: pairing duplicates across the two batches */
+
+.pairing-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-left: 3px solid var(--color-form-ink);
+  background: var(--color-form-tint);
+  font-size: var(--text-small);
+}
+
+.comparison .item-row {
+  padding: var(--space-2);
+  margin: calc(-1 * var(--space-2));
+  border-radius: var(--radius);
+  transition: background-color 120ms ease-out;
+}
+
+.comparison .item-row[data-highlighted] {
+  background: var(--color-form-tint);
+}
+
+.comparison .item-row[data-pairing] {
+  outline: 2px solid var(--color-form-ink);
+  outline-offset: -2px;
+  background: var(--color-form-tint);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comparison .item-row {
+    transition: none;
+  }
+}
