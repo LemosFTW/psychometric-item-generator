@@ -3,11 +3,10 @@
 from collections.abc import Callable, Sequence
 
 from app.connectors import ConnectorConfig, ConnectorError, LLMConnector, ProviderInfo
-from app.core.crypto import SecretDecryptionError
 from app.models import Connector
 from app.schemas.connectors import ConnectionTestResult, ConnectorInput
 from app.services.errors import ConflictError, NotFoundError, RuleViolationError
-from app.services.stores import Cipher, ConnectorFactory, ConnectorStore
+from app.services.stores import Cipher, ConnectorFactory, ConnectorStore, SecretDecryptionError
 
 
 class ConnectorService:
@@ -118,24 +117,12 @@ class ConnectorService:
         api_key = data.api_key.get_secret_value() if data.api_key else None
         _check_provider_rules(provider, data.temperature, has_api_key=api_key is not None)
         # 3. and 4. (building runs inside the test, so its failures are reported too)
-        config = ConnectorConfig(
-            model=data.model,
-            base_url=data.base_url,
-            api_key=api_key,
-            temperature=data.temperature,
-            timeout_seconds=data.timeout_seconds,
-        )
+        config = _config(data, api_key)
         return _run_test(lambda: self.factory.create(provider.provider_type, config))
 
     def build_connector(self, connector: Connector) -> LLMConnector:
         """Build the LLM connector of a stored connector, decrypting its key."""
-        config = ConnectorConfig(
-            model=connector.model,
-            base_url=connector.base_url,
-            api_key=self._decrypt_key(connector),
-            temperature=connector.temperature,
-            timeout_seconds=connector.timeout_seconds,
-        )
+        config = _config(connector, self._decrypt_key(connector))
         return self.factory.create(connector.provider_type, config)
 
     def _provider(self, provider_type: str) -> ProviderInfo:
@@ -189,6 +176,18 @@ class ConnectorService:
             return self.cipher.decrypt(connector.encrypted_api_key)
         except SecretDecryptionError as error:
             raise ConnectorError("connector_key_unreadable", str(error)) from error
+
+
+def _config(source: Connector | ConnectorInput, api_key: str | None) -> ConnectorConfig:
+    # A stored connector and the form data have the same fields; only the key differs
+    # (decrypted from storage, or as typed).
+    return ConnectorConfig(
+        model=source.model,
+        base_url=source.base_url,
+        api_key=api_key,
+        temperature=source.temperature,
+        timeout_seconds=source.timeout_seconds,
+    )
 
 
 def _check_provider_rules(

@@ -39,9 +39,9 @@ def test_given_item_moved_to_another_construct_when_listing_then_it_keeps_its_or
     repository = ItemRepository(session)
 
     # Then
-    assert list(repository.list_by_construct(target.id)) == [item]
-    assert list(repository.list_by_construct(origin.id)) == []
-    assert list(repository.list_by_batch(batch.id)) == [item]
+    assert list(repository.list_by_scale(scale.id, construct_id=target.id)) == [item]
+    assert list(repository.list_by_scale(scale.id, construct_id=origin.id)) == []
+    assert list(repository.list_by_scale(scale.id, batch_id=batch.id)) == [item]
     assert item.code.startswith("AE")
 
 

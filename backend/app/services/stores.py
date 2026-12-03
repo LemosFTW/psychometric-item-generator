@@ -9,8 +9,26 @@ from collections.abc import Sequence
 from typing import Protocol
 
 from app.connectors import ConnectorConfig, LLMConnector, ProviderInfo
+from app.core.crypto import SecretDecryptionError
 from app.exporters import Exporter
 from app.models import Batch, BatchStatus, Connector, Construct, Item, ItemStatus, Scale
+
+__all__ = [
+    "BatchStore",
+    "Cipher",
+    "ConnectorBuilder",
+    "ConnectorFactory",
+    "ConnectorProvider",
+    "ConnectorStore",
+    "ConstructProvider",
+    "ConstructStore",
+    "ExporterProvider",
+    "ItemReviewStore",
+    "ItemStore",
+    "ScaleFinder",
+    "ScaleStore",
+    "SecretDecryptionError",
+]
 
 
 class ScaleStore(Protocol):
@@ -54,7 +72,11 @@ class ConnectorStore(Protocol):
 
 
 class Cipher(Protocol):
-    """Encrypts the API keys before they are stored (RNF02)."""
+    """Encrypts the API keys before they are stored (RNF02).
+
+    `decrypt` raises SecretDecryptionError when the text cannot be read (e.g. the secret
+    key changed); the error is part of this contract, so services catch it from here.
+    """
 
     def encrypt(self, plaintext: str) -> str: ...
     def decrypt(self, ciphertext: str) -> str: ...

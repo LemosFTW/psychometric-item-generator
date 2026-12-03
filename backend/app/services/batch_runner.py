@@ -10,7 +10,7 @@ from app.generation import (
     ResponseValidator,
     ValidatedAnswer,
 )
-from app.models import Batch, BatchStatus, Item
+from app.models import Batch, BatchStatus, Connector, Item
 from app.models.base import utc_now
 from app.services.stores import BatchStore, ConnectorBuilder, ItemStore
 
@@ -45,37 +45,45 @@ class BatchRunner:
 
         Steps:
             1. Load the batch; do nothing unless it is still running.
-            2. Send the stored prompt through the batch's connector and keep the raw answer.
-            3. Validate the answer against the expected JSON structure.
-            4. Finish the batch:
-                4.1. connector failure -> failed, with the connector's error code;
-                4.2. unusable answer -> failed, no items, raw answer kept for the history;
-                4.3. valid answer -> completed: items saved under the save lock, with a
+            2. Fail it with batch_connector_missing if its connector was deleted meanwhile.
+            3. Send the stored prompt through the batch's connector and keep the raw answer.
+            4. Validate the answer against the expected JSON structure.
+            5. Finish the batch:
+                5.1. connector failure -> failed, with the connector's error code;
+                5.2. unusable answer -> failed, no items, raw answer kept for the history;
+                5.3. valid answer -> completed: items saved under the save lock, with a
                      warning when fewer than requested came back.
-            5. Commit.
+            6. Commit.
         """
         # 1.
         batch = self.batches.get(batch_id)
         if batch is None or batch.status is not BatchStatus.RUNNING:
             return
+        # 2.
+        if batch.connector is None:
+            self._finish_failed(
+                batch, "batch_connector_missing", "The connector was deleted before the batch ran."
+            )
+            self.batches.commit()
+            return
         try:
-            # 2.
-            batch.raw_response = self._call_model(batch)
             # 3.
+            batch.raw_response = self._call_model(batch, batch.connector)
+            # 4.
             answer = self.validator.validate(batch.raw_response, batch.requested_count)
         except ConnectorError as error:
-            # 4.1.
+            # 5.1.
             self._finish_failed(batch, error.code, error.message)
         except InvalidLLMResponseError as error:
-            # 4.2.
+            # 5.2.
             self._finish_failed(batch, "batch_invalid_response", error.message)
         else:
-            # 4.3. and 5. (inside the lock, so codes are read and saved one batch at a time)
+            # 5.3. and 6. (inside the lock, so codes are read and saved one batch at a time)
             with self.save_lock:
                 self._finish_completed(batch, answer)
                 self.batches.commit()
             return
-        # 5.
+        # 6.
         self.batches.commit()
 
     def fail_batch(self, batch_id: int, code: str, message: str) -> None:
@@ -95,12 +103,8 @@ class BatchRunner:
         self.batches.commit()
         return len(interrupted)
 
-    def _call_model(self, batch: Batch) -> str:
-        if batch.connector is None:
-            raise ConnectorError(
-                "batch_connector_missing", "The connector was deleted before the batch ran."
-            )
-        llm = self.connectors.build_connector(batch.connector)
+    def _call_model(self, batch: Batch, connector: Connector) -> str:
+        llm = self.connectors.build_connector(connector)
         return llm.generate(
             GenerationRequest(prompt=batch.prompt, max_tokens=_max_tokens(batch.requested_count))
         )
