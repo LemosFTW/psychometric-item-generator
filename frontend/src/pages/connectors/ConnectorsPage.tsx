@@ -15,6 +15,7 @@ import {
 import { providerLabel } from "../../i18n/providers";
 import { ConnectionResult } from "./ConnectionResult";
 import { useT } from "../../i18n/messages";
+import { paths } from "../../app/paths";
 
 /** Conectores: how the program reaches each language model (Tarefa 3). */
 export function ConnectorsPage() {
@@ -33,7 +34,7 @@ export function ConnectorsPage() {
         term="conector"
         lead={c.lead}
         actions={
-          <Link className="button button-primary" to="/conectores/novo">
+          <Link className="button button-primary" to={paths.newConnector}>
             {c.newConnector}
           </Link>
         }
@@ -110,7 +111,7 @@ function ConnectorRow({ connector, onSetDefault, onDelete }: ConnectorRowProps) 
             {c.makeDefault}
           </button>
         )}
-        <Link className="button button-small" to={`/conectores/${connector.id}/editar`}>
+        <Link className="button button-small" to={paths.editConnector(connector.id)}>
           {c.edit}
         </Link>
         <button type="button" className="button button-small button-danger" onClick={onDelete}>

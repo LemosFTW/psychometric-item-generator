@@ -5,6 +5,7 @@ import { useConstructs } from "../../hooks/useConstructs";
 import { useNumberParam } from "../../lib/useNumberParam";
 import { Term } from "../../components/Term";
 import { useT } from "../../i18n/messages";
+import { paths } from "../../app/paths";
 
 /** Aba Construtos da escala (Tarefa 4, steps 3 to 5). */
 export function ConstructsTab() {
@@ -21,7 +22,7 @@ export function ConstructsTab() {
           </h2>
           <Term id="construto" />
         </div>
-        <Link className="button button-primary" to={`/escalas/${scaleId}/construtos/novo`}>
+        <Link className="button button-primary" to={paths.newConstruct(scaleId)}>
           {c.newConstruct}
         </Link>
       </div>
@@ -32,7 +33,7 @@ export function ConstructsTab() {
         <ul className="record-list" aria-label={c.listLabel}>
           {constructs.data.map((construct) => (
             <li key={construct.id}>
-              <Link className="record-title" to={`/escalas/${scaleId}/construtos/${construct.id}`}>
+              <Link className="record-title" to={paths.construct(scaleId, construct.id)}>
                 {construct.acronym} – {construct.name}
               </Link>
               {construct.accepts_batches ? (

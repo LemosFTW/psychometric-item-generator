@@ -4,13 +4,14 @@ import { Bubble } from "./Bubble";
 import styles from "./Layout.module.css";
 import { htmlLang, LOCALES, type Locale, setLocale, useLocale } from "../i18n/locale";
 import { type Messages, useT } from "../i18n/messages";
+import { paths } from "../app/paths";
 
 /** The menu's sections; labels come from the messages. */
 const SECTIONS: { to: string; key: keyof Messages["common"]["nav"]; end?: boolean }[] = [
-  { to: "/", key: "home", end: true },
-  { to: "/escalas", key: "scales" },
-  { to: "/conectores", key: "connectors" },
-  { to: "/guia", key: "guide" },
+  { to: paths.home, key: "home", end: true },
+  { to: paths.scales, key: "scales" },
+  { to: paths.connectors, key: "connectors" },
+  { to: paths.guide, key: "guide" },
 ];
 
 /** Each interface language, named in itself so anyone can find their own. */
@@ -29,7 +30,7 @@ export function Layout() {
         {t.common.skipToContent}
       </a>
       <aside className={styles.sidebar}>
-        <Link to="/" className={styles.brand}>
+        <Link to={paths.home} className={styles.brand}>
           <span className={styles.brandName}>{t.common.appName}</span>
           <span className={styles.brandTagline}>{t.common.appTagline}</span>
         </Link>

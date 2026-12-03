@@ -7,6 +7,7 @@ import { useScales } from "../../hooks/useScales";
 import { languageLabel } from "../../i18n/languages";
 import { GettingStarted } from "./GettingStarted";
 import { useT } from "../../i18n/messages";
+import { paths } from "../../app/paths";
 
 /** Escalas: the scales being built (Tarefa 4). */
 export function ScalesPage() {
@@ -27,7 +28,7 @@ export function ScalesPage() {
         term="escala"
         lead={t.scales.listLead}
         actions={
-          <Link className="button button-primary" to="/escalas/nova">
+          <Link className="button button-primary" to={paths.newScale}>
             {t.scales.newScale}
           </Link>
         }
@@ -46,7 +47,7 @@ export function ScalesPage() {
         <ul className="record-list" aria-label={t.scales.listLabel}>
           {scales.data.map((scale) => (
             <li key={scale.id}>
-              <Link className="record-title" to={`/escalas/${scale.id}`}>
+              <Link className="record-title" to={paths.scale(scale.id)}>
                 {scale.name}
               </Link>
               <p className="record-meta">

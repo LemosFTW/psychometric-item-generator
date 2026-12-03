@@ -11,6 +11,7 @@ import {
 import { useNumberParam } from "../../lib/useNumberParam";
 import { ConnectorForm } from "./ConnectorForm";
 import { useT } from "../../i18n/messages";
+import { paths } from "../../app/paths";
 
 /** Novo conector (Tarefa 3). */
 export function ConnectorCreatePage() {
@@ -31,7 +32,7 @@ export function ConnectorCreatePage() {
           busy={create.isPending}
           error={create.error}
           onSubmit={(data) =>
-            create.mutate(data, { onSuccess: () => void navigate("/conectores") })
+            create.mutate(data, { onSuccess: () => void navigate(paths.connectors) })
           }
         />
       )}
@@ -63,7 +64,7 @@ export function ConnectorEditPage() {
           busy={update.isPending}
           error={update.error}
           onSubmit={(data) =>
-            update.mutate(data, { onSuccess: () => void navigate("/conectores") })
+            update.mutate(data, { onSuccess: () => void navigate(paths.connectors) })
           }
         />
       )}

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 
 import { Bubble } from "../../components/Bubble";
 import { useT } from "../../i18n/messages";
+import { paths } from "../../app/paths";
 
 /** Início: what the program is for, how it works and what it does not do. */
 export function HomePage() {
@@ -15,10 +16,10 @@ export function HomePage() {
           </h1>
           <p className="home-lead">{h.lead}</p>
           <div className="actions">
-            <Link className="button button-primary" to="/escalas">
+            <Link className="button button-primary" to={paths.scales}>
               {h.start}
             </Link>
-            <Link className="button" to="/guia">
+            <Link className="button" to={paths.guide}>
               {h.readGuide}
             </Link>
           </div>
@@ -67,7 +68,7 @@ export function HomePage() {
           </h2>
           <p>
             {h.audienceBefore}
-            <Link to="/guia">{h.audienceLink}</Link>
+            <Link to={paths.guide}>{h.audienceLink}</Link>
             {h.audienceAfter}
           </p>
         </section>

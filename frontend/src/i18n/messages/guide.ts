@@ -1,3 +1,5 @@
+import { paths } from "../../app/paths";
+
 /** Texts of the Início and Guia pages. */
 interface Step {
   title: string;
@@ -84,12 +86,12 @@ const pt = {
       {
         title: "Cadastre um conector",
         text: "Escolha o provedor do modelo de linguagem, informe o modelo e, se ele pedir, a chave de API. Use Testar conexão para conferir antes de gerar.",
-        link: { to: "/conectores/novo", label: "Novo conector" },
+        link: { to: paths.newConnector, label: "Novo conector" },
       },
       {
         title: "Crie a escala",
         text: "Dê um nome, descreva o objetivo e escolha o idioma em que os itens serão escritos.",
-        link: { to: "/escalas/nova", label: "Nova escala" },
+        link: { to: paths.newScale, label: "Nova escala" },
       },
       {
         title: "Cadastre os construtos, com suas definições",
@@ -190,12 +192,12 @@ const en: typeof pt = {
       {
         title: "Add a connector",
         text: "Choose the language model's provider, enter the model and, if it asks for one, the API key. Use Test connection to check before generating.",
-        link: { to: "/conectores/novo", label: "New connector" },
+        link: { to: paths.newConnector, label: "New connector" },
       },
       {
         title: "Create the scale",
         text: "Give it a name, describe its objective and choose the language the items will be written in.",
-        link: { to: "/escalas/nova", label: "New scale" },
+        link: { to: paths.newScale, label: "New scale" },
       },
       {
         title: "Add the constructs, with their definitions",

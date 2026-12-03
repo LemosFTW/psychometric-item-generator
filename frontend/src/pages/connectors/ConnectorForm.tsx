@@ -8,6 +8,7 @@ import { useTestConnector, useTestConnectorDraft } from "../../hooks/useConnecto
 import { providerLabel } from "../../i18n/providers";
 import { ConnectionResult } from "./ConnectionResult";
 import { useT } from "../../i18n/messages";
+import { paths } from "../../app/paths";
 
 interface ConnectorFormProps {
   providers: Provider[];
@@ -207,7 +208,7 @@ export function ConnectorForm(props: ConnectorFormProps) {
         <button type="submit" className="button button-primary" disabled={busy}>
           {submitLabel}
         </button>
-        <Link className="button" to="/conectores">
+        <Link className="button" to={paths.connectors}>
           {t.common.cancel}
         </Link>
       </div>

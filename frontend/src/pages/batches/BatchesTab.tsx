@@ -8,6 +8,7 @@ import { useNumberParam } from "../../lib/useNumberParam";
 import { BatchOutcome } from "./BatchOutcome";
 import { Term } from "../../components/Term";
 import { useT } from "../../i18n/messages";
+import { paths } from "../../app/paths";
 
 /**
  * Aba Lotes: the generation history of the construct (RF09). Running batches turn into
@@ -22,7 +23,6 @@ export function BatchesTab() {
   const b = t.batches;
   const batches = useBatches(scaleId, constructId);
   const [selected, setSelected] = useState<number[]>([]);
-  const basePath = `/escalas/${scaleId}/construtos/${constructId}`;
 
   function toggle(batchId: number) {
     setSelected((current) =>
@@ -33,7 +33,7 @@ export function BatchesTab() {
   function compare() {
     const [first, second] = selected;
     if (first !== undefined && second !== undefined) {
-      void navigate(`${basePath}/comparar?primeiro=${first}&segundo=${second}`);
+      void navigate(paths.compare(scaleId, constructId, first, second));
     }
   }
 
@@ -75,7 +75,7 @@ export function BatchesTab() {
         {batches.data.map((batch) => (
           <li key={batch.id}>
             <div className="page-title-row">
-              <Link className="record-title" to={`${basePath}/lotes/${batch.id}`}>
+              <Link className="record-title" to={paths.batch(scaleId, constructId, batch.id)}>
                 {b.batch(batch.id)}
               </Link>
               <label className="choice">

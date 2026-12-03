@@ -6,6 +6,7 @@ import { useConstruct, useCreateConstruct, useUpdateConstruct } from "../../hook
 import { useNumberParam } from "../../lib/useNumberParam";
 import { ConstructForm } from "./ConstructForm";
 import { useT } from "../../i18n/messages";
+import { paths } from "../../app/paths";
 
 /** Novo construto (Tarefa 4, steps 3 and 4). */
 export function ConstructCreatePage() {
@@ -19,11 +20,11 @@ export function ConstructCreatePage() {
       <PageHeader title={t.constructs.newConstruct} titleId="construct-form-title" />
       <ConstructForm
         submitLabel={t.constructs.form.saveNew}
-        cancelTo={`/escalas/${scaleId}`}
+        cancelTo={paths.scale(scaleId)}
         busy={create.isPending}
         error={create.error}
         onSubmit={(data) =>
-          create.mutate(data, { onSuccess: () => void navigate(`/escalas/${scaleId}`) })
+          create.mutate(data, { onSuccess: () => void navigate(paths.scale(scaleId)) })
         }
       />
     </section>
@@ -38,7 +39,7 @@ export function ConstructEditPage() {
   const t = useT();
   const construct = useConstruct(scaleId, constructId);
   const update = useUpdateConstruct(scaleId, constructId);
-  const constructPath = `/escalas/${scaleId}/construtos/${constructId}`;
+  const constructPath = paths.construct(scaleId, constructId);
 
   return (
     <section className="page" aria-labelledby="construct-form-title">

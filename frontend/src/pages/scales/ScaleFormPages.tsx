@@ -6,6 +6,7 @@ import { useCreateScale, useScale, useUpdateScale } from "../../hooks/useScales"
 import { useNumberParam } from "../../lib/useNumberParam";
 import { ScaleForm } from "./ScaleForm";
 import { useT } from "../../i18n/messages";
+import { paths } from "../../app/paths";
 
 /** Nova escala (Tarefa 4, steps 1 and 2). */
 export function ScaleCreatePage() {
@@ -18,11 +19,11 @@ export function ScaleCreatePage() {
       <PageHeader title={t.scales.newScale} titleId="scale-form-title" />
       <ScaleForm
         submitLabel={t.scales.form.saveNew}
-        cancelTo="/escalas"
+        cancelTo={paths.scales}
         busy={create.isPending}
         error={create.error}
         onSubmit={(data) =>
-          create.mutate(data, { onSuccess: (scale) => void navigate(`/escalas/${scale.id}`) })
+          create.mutate(data, { onSuccess: (scale) => void navigate(paths.scale(scale.id)) })
         }
       />
     </section>
@@ -46,11 +47,11 @@ export function ScaleEditPage() {
         <ScaleForm
           initial={scale.data}
           submitLabel={t.scales.form.saveChanges}
-          cancelTo={`/escalas/${scaleId}`}
+          cancelTo={paths.scale(scaleId)}
           busy={update.isPending}
           error={update.error}
           onSubmit={(data) =>
-            update.mutate(data, { onSuccess: () => void navigate(`/escalas/${scaleId}`) })
+            update.mutate(data, { onSuccess: () => void navigate(paths.scale(scaleId)) })
           }
         />
       )}

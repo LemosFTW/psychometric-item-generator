@@ -10,6 +10,7 @@ import { useNumberParam } from "../../lib/useNumberParam";
 import { Breadcrumbs } from "../../components/Breadcrumbs";
 import { useTrail } from "../../hooks/useTrail";
 import { useT } from "../../i18n/messages";
+import { paths } from "../../app/paths";
 
 /** Página do construto: its actions and the tabs Lotes and Definição. */
 export function ConstructPage() {
@@ -22,7 +23,6 @@ export function ConstructPage() {
   const construct = useConstruct(scaleId, constructId);
   const remove = useDeleteConstruct(scaleId);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
-  const basePath = `/escalas/${scaleId}/construtos/${constructId}`;
 
   if (construct.isPending) {
     return <LoadingNotice>{c.loading}</LoadingNotice>;
@@ -41,7 +41,7 @@ export function ConstructPage() {
         actions={
           <>
             {acceptsBatches ? (
-              <Link className="button button-primary" to={`${basePath}/gerar`}>
+              <Link className="button button-primary" to={paths.generate(scaleId, constructId)}>
                 {c.generateItems}
               </Link>
             ) : (
@@ -54,7 +54,7 @@ export function ConstructPage() {
                 {c.generateItems}
               </button>
             )}
-            <Link className="button" to={`${basePath}/editar`}>
+            <Link className="button" to={paths.editConstruct(scaleId, constructId)}>
               {c.editConstruct}
             </Link>
             <button
@@ -77,8 +77,8 @@ export function ConstructPage() {
       <TabNav
         label={c.sections}
         tabs={[
-          { to: basePath, label: c.tabBatches, end: true },
-          { to: `${basePath}/definicao`, label: c.tabDefinition },
+          { to: paths.construct(scaleId, constructId), label: c.tabBatches, end: true },
+          { to: paths.constructDefinition(scaleId, constructId), label: c.tabDefinition },
         ]}
       />
       <Outlet />
@@ -92,7 +92,7 @@ export function ConstructPage() {
         onCancel={() => setConfirmingDelete(false)}
         onConfirm={() =>
           remove.mutate(constructId, {
-            onSuccess: () => void navigate(`/escalas/${scaleId}`, { replace: true }),
+            onSuccess: () => void navigate(paths.scale(scaleId), { replace: true }),
           })
         }
       >

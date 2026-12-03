@@ -15,6 +15,7 @@ import { type FormState, toBatchInput } from "./batchForm";
 import { Breadcrumbs } from "../../components/Breadcrumbs";
 import { useTrail } from "../../hooks/useTrail";
 import { useT } from "../../i18n/messages";
+import { paths } from "../../app/paths";
 
 /** Gerar itens (Tarefa 5): the batch request form. */
 export function GeneratePage() {
@@ -23,7 +24,7 @@ export function GeneratePage() {
   const t = useT();
   const g = t.batches.generate;
   const connectors = useConnectors();
-  const constructPath = `/escalas/${scaleId}/construtos/${constructId}`;
+  const constructPath = paths.construct(scaleId, constructId);
   const trail = useTrail(scaleId, constructId);
 
   return (

@@ -2,6 +2,7 @@ import { Link } from "react-router-dom";
 
 import { Bubble } from "../../components/Bubble";
 import { useT } from "../../i18n/messages";
+import { paths } from "../../app/paths";
 
 interface GettingStartedProps {
   hasConnector: boolean;
@@ -18,12 +19,12 @@ export function GettingStarted({ hasConnector, hasScale }: GettingStartedProps) 
     {
       done: hasConnector,
       text: g.connector,
-      link: { to: "/conectores/novo", label: g.newConnector },
+      link: { to: paths.newConnector, label: g.newConnector },
     },
     {
       done: hasScale,
       text: g.scale,
-      link: { to: "/escalas/nova", label: g.newScale },
+      link: { to: paths.newScale, label: g.newScale },
     },
     {
       done: false,
@@ -54,7 +55,7 @@ export function GettingStarted({ hasConnector, hasScale }: GettingStartedProps) 
       </ol>
       <p>
         {g.guideBefore}
-        <Link to="/guia">{g.guideLink}</Link>
+        <Link to={paths.guide}>{g.guideLink}</Link>
         {g.guideAfter}
       </p>
     </section>

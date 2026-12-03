@@ -11,6 +11,7 @@ import { ExportDialog } from "./ExportDialog";
 import { Breadcrumbs } from "../../components/Breadcrumbs";
 import { languageLabel } from "../../i18n/languages";
 import { useT } from "../../i18n/messages";
+import { paths } from "../../app/paths";
 
 /** Página da escala: its data, its actions and the tabs Construtos and Itens. */
 export function ScalePage() {
@@ -34,7 +35,7 @@ export function ScalePage() {
       <PageHeader
         title={scale.data.name}
         titleId="scale-title"
-        context={<Breadcrumbs crumbs={[{ to: "/escalas", label: t.common.nav.scales }]} />}
+        context={<Breadcrumbs crumbs={[{ to: paths.scales, label: t.common.nav.scales }]} />}
         lead={
           <>
             {scale.data.objective && <p>{scale.data.objective}</p>}
@@ -48,7 +49,7 @@ export function ScalePage() {
             <button type="button" className="button" onClick={() => setExporting(true)}>
               {t.scales.export}
             </button>
-            <Link className="button" to={`/escalas/${scaleId}/editar`}>
+            <Link className="button" to={paths.editScale(scaleId)}>
               {t.scales.editScale}
             </Link>
             <button
@@ -64,8 +65,8 @@ export function ScalePage() {
       <TabNav
         label={t.scales.sections}
         tabs={[
-          { to: `/escalas/${scaleId}`, label: t.scales.tabConstructs, end: true },
-          { to: `/escalas/${scaleId}/itens`, label: t.scales.tabItems },
+          { to: paths.scale(scaleId), label: t.scales.tabConstructs, end: true },
+          { to: paths.scaleItems(scaleId), label: t.scales.tabItems },
         ]}
       />
       <Outlet />
@@ -79,7 +80,9 @@ export function ScalePage() {
         busy={remove.isPending}
         onCancel={() => setConfirmingDelete(false)}
         onConfirm={() =>
-          remove.mutate(scaleId, { onSuccess: () => void navigate("/escalas", { replace: true }) })
+          remove.mutate(scaleId, {
+            onSuccess: () => void navigate(paths.scales, { replace: true }),
+          })
         }
       >
         <p>{t.scales.deleteText(scale.data.name)}</p>

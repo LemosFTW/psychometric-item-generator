@@ -13,6 +13,7 @@ import { BatchParameters } from "./BatchParameters";
 import { Breadcrumbs } from "../../components/Breadcrumbs";
 import { useTrail } from "../../hooks/useTrail";
 import { useT } from "../../i18n/messages";
+import { paths } from "../../app/paths";
 
 /** A batch with its full record: parameters, prompt, raw answer and items (RF09). */
 export function BatchPage() {
@@ -43,9 +44,9 @@ export function BatchPage() {
           batch.data.status === "completed" && (
             <Link
               className="button button-primary"
-              to={`/escalas/${scaleId}/itens?lote=${batchId}`}
+              to={paths.scaleItems(scaleId, batchId)}
               state={returnState(
-                `/escalas/${scaleId}/construtos/${constructId}/lotes/${batchId}`,
+                paths.batch(scaleId, constructId, batchId),
                 p.backToBatch(batchId),
               )}
             >
