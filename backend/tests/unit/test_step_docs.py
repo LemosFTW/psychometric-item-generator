@@ -36,7 +36,7 @@ def test_given_app_code_when_collecting_documented_algorithms_then_some_are_foun
     names = [name for name, _, _ in DOCUMENTED]
 
     # Then: guards against the collector silently finding nothing
-    assert "services/batches.py::run_batch" in names
+    assert "services/batch_runner.py::run_batch" in names
 
 
 @pytest.mark.parametrize(

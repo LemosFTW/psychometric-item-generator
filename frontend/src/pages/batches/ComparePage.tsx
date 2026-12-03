@@ -1,37 +1,21 @@
-import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
-import type { BatchComparison, Item, ItemUpdate } from "../../api/types";
+import type { BatchComparison, Item } from "../../api/types";
+import { Breadcrumbs } from "../../components/Breadcrumbs";
 import { ItemLine } from "../../components/ItemLine";
 import { PageHeader } from "../../components/PageHeader";
 import { ErrorNotice, LoadingNotice } from "../../components/QueryNotice";
 import { useComparison } from "../../hooks/useBatches";
 import { useUpdateItem } from "../../hooks/useItems";
-import { useNumberParam } from "../../lib/useNumberParam";
-import { DECISIONS } from "../items/decisions";
-import { BatchParameters } from "./BatchParameters";
-import { Breadcrumbs } from "../../components/Breadcrumbs";
 import { useTrail } from "../../hooks/useTrail";
 import { useT } from "../../i18n/messages";
+import { useNumberParam } from "../../lib/useNumberParam";
+import { DecisionButtons, DuplicateToggle } from "../items/ItemActions";
+import { BatchParameters } from "./BatchParameters";
+import { crossBatchPairCount } from "./pairing";
+import { type PairingState, useComparePairing } from "./useComparePairing";
 
 type ComparedBatch = BatchComparison["first"];
-
-/** What the item rows of both columns share: the pairing in progress and the links. */
-interface PairingState {
-  /** The item being marked as a duplicate; its original is picked in the other column. */
-  pairing: Item | null;
-  /** Ids lit up together while the pointer or focus is on one of a linked pair. */
-  highlighted: ReadonlySet<number>;
-  busy: boolean;
-  /** The item whose actions are showing; clicking an item's text opens it. */
-  openId: number | null;
-  toggle: (item: Item) => void;
-  /** Codes of the items that repeat each item, across both batches. */
-  repeatedBy: ReadonlyMap<number, string[]>;
-  startPairing: (item: Item) => void;
-  highlight: (item: Item | null) => void;
-  change: (item: Item, changes: ItemUpdate) => void;
-}
 
 /**
  * Comparar lotes (Tarefa 7): items, model, parameters and prompt of each, side by side.
@@ -49,61 +33,13 @@ export function ComparePage() {
   const comparison = useComparison(scaleId, constructId, first, second);
   const trail = useTrail(scaleId, constructId);
   const update = useUpdateItem(scaleId);
-  const [pairing, setPairing] = useState<Item | null>(null);
-  const [hovered, setHovered] = useState<Item | null>(null);
-  const [openId, setOpenId] = useState<number | null>(null);
-
   const items = comparison.data
     ? [...comparison.data.first.items, ...comparison.data.second.items]
     : [];
-  const repeatedBy = new Map<number, string[]>();
-  for (const item of items) {
-    if (item.duplicate_of_id !== null) {
-      repeatedBy.set(item.duplicate_of_id, [
-        ...(repeatedBy.get(item.duplicate_of_id) ?? []),
-        item.code,
-      ]);
-    }
-  }
-  // Only pairs that span the two batches; a duplicate inside one batch is not counted.
-  const batchOf = new Map(items.map((item) => [item.id, item.batch_id]));
-  const pairCount = items.filter((item) => {
-    const originalBatch =
-      item.duplicate_of_id === null ? undefined : batchOf.get(item.duplicate_of_id);
-    return originalBatch !== undefined && originalBatch !== item.batch_id;
-  }).length;
-
-  // Esc leaves the pairing without marking anything.
-  useEffect(() => {
-    if (!pairing) {
-      return;
-    }
-    function onKey(event: KeyboardEvent) {
-      if (event.key === "Escape") {
-        setPairing(null);
-      }
-    }
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [pairing]);
-
-  const state: PairingState = {
-    pairing,
-    highlighted: linkedIds(hovered, items),
-    busy: update.isPending,
-    openId,
-    toggle: (item) => setOpenId((current) => (current === item.id ? null : item.id)),
-    repeatedBy,
-    startPairing: (item) => {
-      setOpenId(null);
-      setPairing(item);
-    },
-    highlight: setHovered,
-    change: (item, changes) => {
-      setPairing(null);
-      update.mutate({ itemId: item.id, changes });
-    },
-  };
+  const state = useComparePairing(items, update.isPending, (item, changes) =>
+    update.mutate({ itemId: item.id, changes }),
+  );
+  const { pairing } = state;
 
   return (
     <section className="page" aria-labelledby="compare-title">
@@ -125,16 +61,12 @@ export function ComparePage() {
                   <strong>{pairing.code}</strong>
                   {c.choose(pairing.code).after}
                 </span>
-                <button
-                  type="button"
-                  className="button button-small"
-                  onClick={() => setPairing(null)}
-                >
+                <button type="button" className="button button-small" onClick={state.cancelPairing}>
                   {t.common.cancel}
                 </button>
               </>
             ) : (
-              <span>{c.pairs(pairCount)}</span>
+              <span>{c.pairs(crossBatchPairCount(items))}</span>
             )}
           </div>
           <div className="comparison">
@@ -153,31 +85,6 @@ export function ComparePage() {
       )}
     </section>
   );
-}
-
-/**
- * The item and everything it is linked to: its original and the items that repeat it.
- *
- * Steps:
- *   1. Nothing under the pointer or focus: nothing lit.
- *   2. Light the item, its original (if any) and every item marked as repeating it.
- */
-function linkedIds(item: Item | null, items: Item[]): ReadonlySet<number> {
-  // 1.
-  if (!item) {
-    return new Set();
-  }
-  // 2.
-  const ids = new Set([item.id]);
-  if (item.duplicate_of_id !== null) {
-    ids.add(item.duplicate_of_id);
-  }
-  for (const other of items) {
-    if (other.duplicate_of_id === item.id) {
-      ids.add(other.id);
-    }
-  }
-  return ids;
 }
 
 function ComparedColumn(props: {
@@ -265,37 +172,17 @@ function ComparedItem(props: { item: Item; canBeOriginal: boolean; state: Pairin
               role="group"
               aria-label={t.items.actions(item.code)}
             >
-              <div className="decisions">
-                {DECISIONS.filter((decision) => decision.status !== item.status).map((decision) => (
-                  <button
-                    key={decision.status}
-                    type="button"
-                    className="button button-small"
-                    disabled={state.busy}
-                    onClick={() => state.change(item, { status: decision.status })}
-                  >
-                    {t.items.decisions[decision.status]}
-                  </button>
-                ))}
-              </div>
-              {item.duplicate_of_id === null ? (
-                <button
-                  type="button"
-                  className="link-button"
-                  onClick={() => state.startPairing(item)}
-                >
-                  {t.items.markDuplicate}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="link-button"
-                  disabled={state.busy}
-                  onClick={() => state.change(item, { duplicate_of_id: null })}
-                >
-                  {t.items.unmarkDuplicate}
-                </button>
-              )}
+              <DecisionButtons
+                item={item}
+                busy={state.busy}
+                onDecide={(status) => state.change(item, { status })}
+              />
+              <DuplicateToggle
+                item={item}
+                busy={state.busy}
+                onMark={() => state.startPairing(item)}
+                onUnmark={() => state.change(item, { duplicate_of_id: null })}
+              />
             </div>
           )}
         </div>

@@ -108,10 +108,15 @@ class ConstructProvider(Protocol):
 
 
 class ConnectorProvider(Protocol):
-    """Finds connectors and builds them for a call; implemented by ConnectorService."""
+    """Finds the connector a new batch will use; implemented by ConnectorService."""
 
     def get_connector(self, connector_id: int) -> Connector: ...
     def get_default_connector(self) -> Connector | None: ...
+
+
+class ConnectorBuilder(Protocol):
+    """Builds a stored connector, key decrypted, for a call; implemented by ConnectorService."""
+
     def build_connector(self, connector: Connector) -> LLMConnector: ...
 
 

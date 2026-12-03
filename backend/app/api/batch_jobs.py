@@ -10,7 +10,7 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 
-from app.api.dependencies import build_batch_service
+from app.api.dependencies import build_batch_runner
 from app.connectors import ConnectorRegistry
 from app.core.crypto import SecretCipher
 from app.core.database import Database
@@ -35,31 +35,31 @@ class BatchJobs:
 
         Steps:
             1. Open a new database session (the request's session is already closed).
-            2. Assemble the batch service with the shared save lock.
-            3. Run the batch (see BatchService.run_batch).
+            2. Assemble the batch runner with the shared save lock.
+            3. Run the batch (see BatchRunner.run_batch).
             4. On an unexpected error: log it, undo the half-made changes and mark the
                batch as failed with batch_unexpected_error.
         """
         # 1.
         for session in self.database.session():
             # 2.
-            service = build_batch_service(session, self.cipher, self.registry, self.save_lock)
+            runner = build_batch_runner(session, self.cipher, self.registry, self.save_lock)
             try:
                 # 3.
-                service.run_batch(batch_id)
+                runner.run_batch(batch_id)
             except Exception:
                 # 4.
                 logger.exception("Batch %s failed unexpectedly", batch_id)
                 session.rollback()
-                service.fail_batch(
+                runner.fail_batch(
                     batch_id, "batch_unexpected_error", "Unexpected error while generating."
                 )
 
     def fail_interrupted(self) -> None:
         """At startup, fail the batches that were running when the server stopped."""
         for session in self.database.session():
-            service = build_batch_service(session, self.cipher, self.registry)
-            count = service.fail_interrupted_batches()
+            runner = build_batch_runner(session, self.cipher, self.registry)
+            count = runner.fail_interrupted_batches()
             if count:
                 logger.warning("%s batches were interrupted by a restart", count)
 

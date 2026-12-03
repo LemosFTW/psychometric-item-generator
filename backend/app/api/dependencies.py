@@ -24,6 +24,7 @@ from app.repositories import (
     ItemRepository,
     ScaleRepository,
 )
+from app.services.batch_runner import BatchRunner
 from app.services.batches import BatchService
 from app.services.connectors import ConnectorService
 from app.services.constructs import ConstructService
@@ -93,23 +94,31 @@ ConnectorServiceDep = Annotated[ConnectorService, Depends(get_connector_service)
 
 
 def build_batch_service(
+    session: Session, cipher: SecretCipher, registry: ConnectorRegistry
+) -> BatchService:
+    """Assemble the service that starts batches and reads them back."""
+    return BatchService(
+        batches=BatchRepository(session),
+        constructs=ConstructService(
+            ConstructRepository(session), ScaleService(ScaleRepository(session))
+        ),
+        connectors=ConnectorService(ConnectorRepository(session), cipher, registry),
+        prompt_builder=PromptBuilder(),
+    )
+
+
+def build_batch_runner(
     session: Session,
     cipher: SecretCipher,
     registry: ConnectorRegistry,
     save_lock: AbstractContextManager[Any] | None = None,
-) -> BatchService:
-    """Assemble the batch service; used by the routes and by the background jobs."""
+) -> BatchRunner:
+    """Assemble the runner the background jobs use to finish batches."""
     items = ItemRepository(session)
-    constructs = ConstructService(
-        ConstructRepository(session), ScaleService(ScaleRepository(session))
-    )
-    connectors = ConnectorService(ConnectorRepository(session), cipher, registry)
-    return BatchService(
+    return BatchRunner(
         batches=BatchRepository(session),
         items=items,
-        constructs=constructs,
-        connectors=connectors,
-        prompt_builder=PromptBuilder(),
+        connectors=ConnectorService(ConnectorRepository(session), cipher, registry),
         validator=ResponseValidator(),
         code_generator=ItemCodeGenerator(items),
         save_lock=save_lock,

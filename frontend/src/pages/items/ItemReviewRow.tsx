@@ -3,7 +3,7 @@ import { useState } from "react";
 import type { Construct, Item, ItemStatus, ItemUpdate } from "../../api/types";
 import { ChoiceDialog } from "../../components/ChoiceDialog";
 import { ItemLine } from "../../components/ItemLine";
-import { DECISIONS } from "./decisions";
+import { DecisionButtons, DuplicateToggle } from "./ItemActions";
 import { useT } from "../../i18n/messages";
 
 interface ItemReviewRowProps {
@@ -116,21 +116,7 @@ export function ItemReviewRow(props: ItemReviewRowProps) {
               aria-label={i.actions(item.code)}
               role="group"
             >
-              <div className="decisions">
-                {DECISIONS.filter((decision) => decision.status !== item.status).map((decision) => (
-                  <button
-                    key={decision.status}
-                    type="button"
-                    className="button button-small"
-                    disabled={busy}
-                    aria-keyshortcuts={decision.key}
-                    onClick={() => onDecide(decision.status)}
-                  >
-                    {i.decisions[decision.status]}
-                    <kbd aria-hidden="true">{decision.key}</kbd>
-                  </button>
-                ))}
-              </div>
+              <DecisionButtons item={item} busy={busy} withShortcuts onDecide={onDecide} />
               <label className="choice">
                 <input
                   type="checkbox"
@@ -153,24 +139,12 @@ export function ItemReviewRow(props: ItemReviewRowProps) {
                   {i.edit}
                 </button>
               )}
-              {item.duplicate_of_id === null ? (
-                <button
-                  type="button"
-                  className="link-button"
-                  onClick={() => setDialog("duplicate")}
-                >
-                  {i.markDuplicate}
-                </button>
-              ) : (
-                <button
-                  type="button"
-                  className="link-button"
-                  disabled={busy}
-                  onClick={() => onChange({ duplicate_of_id: null })}
-                >
-                  {i.unmarkDuplicate}
-                </button>
-              )}
+              <DuplicateToggle
+                item={item}
+                busy={busy}
+                onMark={() => setDialog("duplicate")}
+                onUnmark={() => onChange({ duplicate_of_id: null })}
+              />
               <button type="button" className="link-button" onClick={() => setDialog("move")}>
                 {i.move}
               </button>
