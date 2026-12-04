@@ -8,8 +8,8 @@ const MARK = { running: "empty", completed: "filled", failed: "struck" } as cons
 
 /**
  * Status of a batch with what it means for the user: why it failed (by its error code),
- * or that fewer items than requested came back (RF06). A running status is announced to
- * screen readers when it changes.
+ * or that fewer items than requested came back (RF06), and how many of its items still wait
+ * for review. A running status is announced to screen readers when it changes.
  */
 export function BatchOutcome({ batch }: { batch: BatchSummary }) {
   const t = useT();
@@ -31,6 +31,13 @@ export function BatchOutcome({ batch }: { batch: BatchSummary }) {
         </p>
       )}
       {shortfall && <p className="warning-text">{shortfall}</p>}
+      {batch.status === "completed" && batch.item_count > 0 && (
+        <p className="record-meta review-progress" data-pending={batch.pending_count > 0}>
+          {batch.pending_count > 0
+            ? t.batches.pendingReview(batch.pending_count)
+            : t.batches.allReviewed}
+        </p>
+      )}
     </div>
   );
 }

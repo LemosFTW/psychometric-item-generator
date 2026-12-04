@@ -4,7 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy.orm import Session
 
-from app.models import BatchStatus
+from app.models import Batch, BatchStatus, ItemStatus
 from tests.factories import make_batch, make_construct, make_item, make_scale
 
 
@@ -43,6 +43,24 @@ def test_given_batches_when_listing_history_then_summaries_without_long_texts(
     body = response.json()
     assert {batch["id"] for batch in body} == {history.first, history.second, history.failed}
     assert all("prompt" not in batch and "raw_response" not in batch for batch in body)
+
+
+def test_given_reviewed_and_pending_items_when_listing_history_then_each_batch_counts_pending(
+    client: TestClient, session: Session, history: History
+) -> None:
+    # Given: the first batch has one of its two items approved; the second, none reviewed
+    first = session.get(Batch, history.first)
+    assert first is not None
+    first.items[0].status = ItemStatus.APPROVED
+    session.commit()
+
+    # When
+    body = {batch["id"]: batch for batch in client.get(history.url).json()}
+
+    # Then
+    assert (body[history.first]["item_count"], body[history.first]["pending_count"]) == (2, 1)
+    assert (body[history.second]["item_count"], body[history.second]["pending_count"]) == (1, 1)
+    assert body[history.failed]["pending_count"] == 0
 
 
 def test_given_two_completed_batches_when_comparing_then_items_model_and_prompt_side_by_side(

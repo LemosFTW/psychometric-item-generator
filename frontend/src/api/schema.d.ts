@@ -452,6 +452,8 @@ export interface components {
       warning_message: string | null;
       /** Item Count */
       item_count: number;
+      /** Pending Count */
+      pending_count: number;
       /**
        * Created At
        * Format: date-time
@@ -502,6 +504,8 @@ export interface components {
       warning_message: string | null;
       /** Item Count */
       item_count: number;
+      /** Pending Count */
+      pending_count: number;
       /**
        * Created At
        * Format: date-time
@@ -542,6 +546,8 @@ export interface components {
       warning_message: string | null;
       /** Item Count */
       item_count: number;
+      /** Pending Count */
+      pending_count: number;
       /**
        * Created At
        * Format: date-time

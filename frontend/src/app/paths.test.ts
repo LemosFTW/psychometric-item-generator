@@ -11,7 +11,7 @@ const EVERY_PATH = {
   scale: paths.scale(1),
   editScale: paths.editScale(1),
   scaleItems: paths.scaleItems(1),
-  scaleItemsOfBatch: paths.scaleItems(1, 3),
+  scaleItemsOfBatch: paths.scaleItems(1, { batchId: 3, status: "pending" }),
   newConstruct: paths.newConstruct(1),
   construct: paths.construct(1, 2),
   editConstruct: paths.editConstruct(1, 2),
@@ -40,11 +40,11 @@ describe("paths", () => {
     },
   );
 
-  test("given a batch, when building the items address, then the list opens filtered to it", () => {
+  test("given a batch and a status, when building the items address, then the list opens filtered to them", () => {
     // Given / When
-    const address = paths.scaleItems(1, 3);
+    const address = paths.scaleItems(1, { batchId: 3, status: "pending" });
 
     // Then
-    expect(address).toBe("/escalas/1/itens?lote=3");
+    expect(address).toBe("/escalas/1/itens?lote=3&situacao=pending");
   });
 });

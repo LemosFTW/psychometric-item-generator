@@ -87,4 +87,35 @@ describe("BatchesTab", () => {
     expect(screen.getByRole("list", { name: "Itens do lote 1" })).toHaveTextContent("PL01");
     expect(screen.getAllByText(/modelo gpt-4o-mini/)[0]).toBeVisible();
   });
+
+  test("given a batch with pending items and one fully reviewed, when listing, then the pending one offers its review", async () => {
+    // Given
+    serveConstruct(() => [
+      aBatch({ id: 2, item_count: 10, pending_count: 3 }),
+      aBatch({ id: 1, item_count: 10, pending_count: 0 }),
+    ]);
+
+    // When
+    const { user } = renderApp("/escalas/1/construtos/1");
+
+    // Then
+    expect(await screen.findByText("3 itens pendentes de revisão")).toBeVisible();
+    expect(screen.getByText("Todos os itens revisados")).toBeVisible();
+    expect(screen.queryByRole("link", { name: "Revisar pendentes do lote 1" })).toBeNull();
+    const review = screen.getByRole("link", { name: "Revisar pendentes do lote 2" });
+    expect(review).toHaveAttribute("href", "/escalas/1/itens?lote=2&situacao=pending");
+
+    // When: following it, the way back leads to the batches
+    server.use(
+      http.get("/api/scales/1/items", () => HttpResponse.json([anItem()])),
+      http.get("/api/scales/1/constructs", () => HttpResponse.json([aConstruct()])),
+    );
+    await user.click(review);
+
+    // Then
+    expect(await screen.findByRole("link", { name: /Voltar para os lotes/ })).toHaveAttribute(
+      "href",
+      "/escalas/1/construtos/1",
+    );
+  });
 });

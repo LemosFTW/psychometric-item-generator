@@ -44,7 +44,7 @@ export function BatchPage() {
           batch.data.status === "completed" && (
             <Link
               className="button button-primary"
-              to={paths.scaleItems(scaleId, batchId)}
+              to={paths.scaleItems(scaleId, { batchId })}
               state={returnState(
                 paths.batch(scaleId, constructId, batchId),
                 p.backToBatch(batchId),

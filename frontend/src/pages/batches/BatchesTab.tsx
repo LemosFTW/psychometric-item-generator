@@ -4,6 +4,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { EmptyNotice, ErrorNotice, LoadingNotice } from "../../components/QueryNotice";
 import { useBatches } from "../../hooks/useBatches";
 import { formatDateTime } from "../../lib/format";
+import { returnState } from "../../lib/returnTo";
 import { useNumberParam } from "../../lib/useNumberParam";
 import { BatchOutcome } from "./BatchOutcome";
 import { Term } from "../../components/Term";
@@ -100,6 +101,18 @@ export function BatchesTab() {
               )}
             </p>
             <BatchOutcome batch={batch} />
+            {batch.pending_count > 0 && (
+              <div className="actions">
+                <Link
+                  className="button button-small button-primary"
+                  to={paths.scaleItems(scaleId, { batchId: batch.id, status: "pending" })}
+                  state={returnState(paths.construct(scaleId, constructId), b.backToBatches)}
+                  aria-label={b.reviewPendingLabel(batch.id)}
+                >
+                  {b.reviewPending}
+                </Link>
+              </div>
+            )}
           </li>
         ))}
       </ul>

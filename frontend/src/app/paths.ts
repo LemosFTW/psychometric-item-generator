@@ -1,3 +1,5 @@
+import type { ItemStatus } from "../api/types";
+
 /**
  * Addresses of the pages, built in one place so a link never drifts from the routes in
  * routes.tsx (paths.test.ts checks that every address here opens a real page). Paths are in
@@ -16,9 +18,18 @@ export const paths = {
   newScale: "/escalas/nova",
   scale,
   editScale: (scaleId: number) => `${scale(scaleId)}/editar`,
-  /** Aba Itens; with a batch, the list opens filtered to that batch. */
-  scaleItems: (scaleId: number, batchId?: number) =>
-    `${scale(scaleId)}/itens${batchId === undefined ? "" : `?lote=${batchId}`}`,
+  /** Aba Itens; with filters, the list opens filtered (e.g. one batch's pending items). */
+  scaleItems: (scaleId: number, filters: { batchId?: number; status?: ItemStatus } = {}) => {
+    const query = new URLSearchParams();
+    if (filters.batchId !== undefined) {
+      query.set("lote", String(filters.batchId));
+    }
+    if (filters.status !== undefined) {
+      query.set("situacao", filters.status);
+    }
+    const search = query.toString();
+    return `${scale(scaleId)}/itens${search ? `?${search}` : ""}`;
+  },
 
   newConstruct: (scaleId: number) => `${scale(scaleId)}/construtos/novo`,
   construct,

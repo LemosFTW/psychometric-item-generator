@@ -58,6 +58,7 @@ export function aBatch(overrides: Partial<Batch> = {}): Batch {
     error_message: null,
     warning_message: null,
     item_count: 10,
+    pending_count: 10,
     created_at: "2026-12-01T12:00:00Z",
     finished_at: "2026-12-01T12:01:00Z",
     prompt: "prompt",

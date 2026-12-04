@@ -8,7 +8,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 from app.models.base import Timestamp, string_enum, utc_now
-from app.models.enums import BatchStatus
+from app.models.enums import BatchStatus, ItemStatus
 
 if TYPE_CHECKING:
     from app.models.connector import Connector
@@ -63,3 +63,8 @@ class Batch(Base):
     def item_count(self) -> int:
         """Number of items this batch generated."""
         return len(self.items)
+
+    @property
+    def pending_count(self) -> int:
+        """Number of its items still waiting for review, wherever they are now."""
+        return sum(1 for item in self.items if item.status is ItemStatus.PENDING)

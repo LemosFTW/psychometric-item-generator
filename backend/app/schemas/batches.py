@@ -45,6 +45,7 @@ class BatchSummary(BaseModel):
     error_message: str | None
     warning_message: str | None
     item_count: int
+    pending_count: int
     created_at: datetime
     finished_at: datetime | None
 

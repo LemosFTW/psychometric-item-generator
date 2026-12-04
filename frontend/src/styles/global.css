@@ -100,6 +100,12 @@ a {
   font-size: var(--text-small);
 }
 
+/* Pending review is the work left to do, so it stands out in the form ink. */
+.review-progress[data-pending="true"] {
+  color: var(--color-form-ink);
+  font-weight: 650;
+}
+
 .notice {
   max-width: var(--measure);
   padding: var(--space-4);

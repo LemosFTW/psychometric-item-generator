@@ -12,6 +12,12 @@ const pt = {
   summary: (date: string, model: string, count: number) =>
     `${date}, modelo ${model}, ${count} itens pedidos`,
   completedCount: (count: number) => `, ${count} itens`,
+  pendingReview: (count: number) =>
+    count === 1 ? "1 item pendente de revisão" : `${count} itens pendentes de revisão`,
+  allReviewed: "Todos os itens revisados",
+  reviewPending: "Revisar pendentes",
+  reviewPendingLabel: (id: number) => `Revisar pendentes do lote ${id}`,
+  backToBatches: "Voltar para os lotes",
   shortfall: (count: number, requested: number) =>
     `O modelo devolveu ${count} dos ${requested} itens pedidos. Gere outro lote para completar.`,
   parameters: {
@@ -87,6 +93,12 @@ const en: typeof pt = {
   summary: (date: string, model: string, count: number) =>
     `${date}, model ${model}, ${count} items requested`,
   completedCount: (count: number) => `, ${count} items`,
+  pendingReview: (count: number) =>
+    count === 1 ? "1 item awaiting review" : `${count} items awaiting review`,
+  allReviewed: "All items reviewed",
+  reviewPending: "Review pending",
+  reviewPendingLabel: (id: number) => `Review pending items of batch ${id}`,
+  backToBatches: "Back to the batches",
   shortfall: (count: number, requested: number) =>
     `The model returned ${count} of the ${requested} items requested. Generate another batch to complete them.`,
   parameters: {
