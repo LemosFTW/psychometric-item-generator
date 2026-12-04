@@ -83,4 +83,35 @@ describe("construct screens", () => {
     expect(generate).toBeDisabled();
     expect(generate).toHaveAccessibleDescription(/ainda não tem definição/);
   });
+
+  test("given constructs with and without definition, when listing them, then each shows its next step", async () => {
+    // Given
+    server.use(
+      http.get("/api/scales/1", () => HttpResponse.json(aScale())),
+      http.get("/api/scales/1/constructs", () =>
+        HttpResponse.json([
+          aConstruct(),
+          aConstruct({
+            id: 2,
+            name: "Engajamento",
+            acronym: "EN",
+            definition: null,
+            accepts_batches: false,
+          }),
+        ]),
+      ),
+    );
+
+    // When
+    renderApp("/escalas/1");
+
+    // Then
+    const generate = await screen.findByRole("link", {
+      name: "Gerar itens para este construto: PL – Autoeficácia no planejamento",
+    });
+    expect(generate).toHaveAttribute("href", "/escalas/1/construtos/1/gerar");
+    const fill = screen.getByRole("link", { name: "Preencher a definição: EN – Engajamento" });
+    expect(fill).toHaveAttribute("href", "/escalas/1/construtos/2/editar");
+    expect(screen.queryByRole("link", { name: /Gerar itens para este construto: EN/ })).toBeNull();
+  });
 });

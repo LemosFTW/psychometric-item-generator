@@ -11,6 +11,10 @@ const pt = {
   emptyList:
     "Nenhum construto ainda. Cadastre cada construto que a escala mede, com sua definição.",
   withoutDefinition: "Sem definição: preencha a definição para poder gerar itens.",
+  generateForThis: "Gerar itens para este construto",
+  generateForThisLabel: (construct: string) => `Gerar itens para este construto: ${construct}`,
+  fillDefinition: "Preencher a definição",
+  fillDefinitionLabel: (construct: string) => `Preencher a definição: ${construct}`,
   noDefinitionLead:
     "Este construto ainda não tem definição. Edite o construto e preencha a definição para poder gerar itens.",
   sections: "Seções do construto",
@@ -58,6 +62,10 @@ const en: typeof pt = {
   listLabel: "Constructs of the scale",
   emptyList: "No constructs yet. Add each construct the scale measures, with its definition.",
   withoutDefinition: "No definition: fill in the definition to generate items.",
+  generateForThis: "Generate items for this construct",
+  generateForThisLabel: (construct: string) => `Generate items for this construct: ${construct}`,
+  fillDefinition: "Fill in the definition",
+  fillDefinitionLabel: (construct: string) => `Fill in the definition: ${construct}`,
   noDefinitionLead:
     "This construct has no definition yet. Edit the construct and fill in the definition to generate items.",
   sections: "Construct sections",

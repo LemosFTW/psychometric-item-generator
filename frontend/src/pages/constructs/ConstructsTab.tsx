@@ -31,18 +31,41 @@ export function ConstructsTab() {
       {constructs.data?.length === 0 && <EmptyNotice>{c.emptyList}</EmptyNotice>}
       {constructs.data && constructs.data.length > 0 && (
         <ul className="record-list" aria-label={c.listLabel}>
-          {constructs.data.map((construct) => (
-            <li key={construct.id}>
-              <Link className="record-title" to={paths.construct(scaleId, construct.id)}>
-                {construct.acronym} – {construct.name}
-              </Link>
-              {construct.accepts_batches ? (
-                <p className="page-lead">{construct.definition}</p>
-              ) : (
-                <p className="warning-text">{c.withoutDefinition}</p>
-              )}
-            </li>
-          ))}
+          {constructs.data.map((construct) => {
+            const label = `${construct.acronym} – ${construct.name}`;
+            return (
+              <li key={construct.id}>
+                <Link className="record-title" to={paths.construct(scaleId, construct.id)}>
+                  {label}
+                </Link>
+                {construct.accepts_batches ? (
+                  <p className="page-lead">{construct.definition}</p>
+                ) : (
+                  <p className="warning-text">{c.withoutDefinition}</p>
+                )}
+                {/* The next step for each construct, right where it was just saved. */}
+                <div className="actions">
+                  {construct.accepts_batches ? (
+                    <Link
+                      className="button button-small button-primary"
+                      to={paths.generate(scaleId, construct.id)}
+                      aria-label={c.generateForThisLabel(label)}
+                    >
+                      {c.generateForThis}
+                    </Link>
+                  ) : (
+                    <Link
+                      className="button button-small"
+                      to={paths.editConstruct(scaleId, construct.id)}
+                      aria-label={c.fillDefinitionLabel(label)}
+                    >
+                      {c.fillDefinition}
+                    </Link>
+                  )}
+                </div>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>
