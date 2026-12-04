@@ -169,5 +169,9 @@ frontend/                 cliente web (React, TypeScript, Vite)
   src/hooks/              acesso aos dados da API
   src/pages/              telas
 data/                     banco de dados SQLite (criado no primeiro início)
+docs/                     documentação de arquitetura e casos de uso
 docker-compose.yml        sobe o servidor e o cliente
 ```
+
+Documentação: [`docs/arquitetura.md`](docs/arquitetura.md) (módulos, classes e dados) e
+[`docs/casos-de-uso.md`](docs/casos-de-uso.md).
